@@ -1,8 +1,9 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ApiError, toApiError } from '../api/errors'
+import { PICTURE_TYPES, pictureProblem } from '../api/pictures'
 import { restaurantsApi, type RestaurantInput } from '../api/restaurants'
 import type { ManagedRestaurant } from '../api/types'
-import { Button } from '../components/Button'
+import { Button, ButtonLink } from '../components/Button'
 import { Chip } from '../components/Chip'
 import { Field } from '../components/Field'
 import { FormAlert } from '../components/FormAlert'
@@ -12,16 +13,6 @@ import { RestaurantCard } from '../components/RestaurantCard'
 import { useFocusFirstError } from './useFocusFirstError'
 import './forms.css'
 import './RestaurantSetupPage.css'
-
-// The same rules as the server, so the manager hears about a problem at once.
-const LOGO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const MAX_LOGO_BYTES = 5 * 1024 * 1024
-
-function logoProblem(file: File): string {
-  if (!LOGO_TYPES.includes(file.type)) return 'Choose a JPG, PNG or WebP picture.'
-  if (file.size > MAX_LOGO_BYTES) return 'The picture must be 5 MB or smaller.'
-  return ''
-}
 
 function startValues(restaurant: ManagedRestaurant | null): RestaurantInput {
   return {
@@ -58,7 +49,7 @@ function RestaurantForm({ initial }: { initial: ManagedRestaurant | null }) {
 
   function chooseLogo(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0] ?? null
-    const problem = file ? logoProblem(file) : ''
+    const problem = file ? pictureProblem(file) : ''
     setError(problem ? new ApiError(0, 'Please check the marked fields.', { logo: problem }) : null)
     if (problem) event.target.value = ''
     const accepted = problem ? null : file
@@ -125,7 +116,7 @@ function RestaurantForm({ initial }: { initial: ManagedRestaurant | null }) {
           key={fileKey}
           label={saved?.logo ? 'Change logo (optional)' : 'Logo (optional)'}
           type="file"
-          accept={LOGO_TYPES.join(',')}
+          accept={PICTURE_TYPES.join(',')}
           hint="JPG, PNG or WebP, up to 5 MB."
           onChange={chooseLogo}
           error={error?.fields.logo}
@@ -172,6 +163,11 @@ function RestaurantForm({ initial }: { initial: ManagedRestaurant | null }) {
         <Button type="submit" size="large" busy={busy}>
           {busy ? 'Saving…' : saved ? 'Save changes' : 'Create restaurant'}
         </Button>
+        {saved && (
+          <ButtonLink to="/manage/layout" variant="light" size="large">
+            {saved.layout_status === 'published' ? 'See your floor plan' : 'Build your floor plan'}
+          </ButtonLink>
+        )}
       </form>
 
       <section className="setup-preview" aria-label="Live preview">

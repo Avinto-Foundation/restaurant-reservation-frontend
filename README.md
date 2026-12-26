@@ -4,8 +4,8 @@ The website of the Restaurant Table Reservation Platform, a capstone project.
 Guests find a restaurant and pick their exact table in a small 3D room. Managers
 set up their restaurant.
 
-> Built so far: design system, 3D room, home page, register, login and
-> restaurant setup. The layout editor and booking pages are not built yet.
+> Built so far: design system, 3D room, home page, register, login,
+> restaurant setup and the layout editor. The booking pages are not built yet.
 
 **Stack:** React, TypeScript, Vite, React Router, plain Canvas 2D
 
@@ -40,6 +40,7 @@ answers the addresses in its `CORS_ALLOWED_ORIGINS`.
 | `src/api/` | API types, the API client and one file per topic |
 | `src/auth/` | Who is logged in, and pages for one role only |
 | `src/components/` | Design system: Button, Chip, Field, Card, Gingham, PixelSticker |
+| `src/editor/` | The layout editor. The rules are plain TypeScript, separate from React |
 | `src/pages/` | One file per page |
 | `src/room/` | The 3D room |
 | `src/styles/` | Colours, fonts and basic styles |
@@ -54,6 +55,19 @@ answers the addresses in its `CORS_ALLOWED_ORIGINS`.
 `<RoomCanvas floor={...} />` does all three, and draws again when its size
 changes. The API gives the top-left corner of each object before rotation, and
 objects turn around their centre.
+
+## How the layout editor works
+
+- A floor is a list of areas, tables and items, measured in metres. An edit never
+  changes the old list, it makes a new one. So **undo** is just a list of old
+  layouts (`history.ts`), and "unsaved" means "not the same list as the saved one".
+- There are two canvases. The bottom one shows the room, the top one only what
+  moves. So dragging does not paint the whole room again.
+- Plan and 3D are the same room. The plan is the 3D camera looking straight down.
+- Every save sends the version number we started from. If somebody saved a newer
+  version, the server answers 409 and the editor asks what to do.
+- `geometry.ts` uses the same rules as the server for "inside the floor" and for
+  the area of a table. The server always has the last word.
 
 ## How login works
 
