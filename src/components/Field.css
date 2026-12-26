@@ -1,0 +1,40 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.field-control {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+textarea.field-control {
+  min-height: 112px;
+  resize: vertical;
+}
+
+input[type='color'].field-control {
+  padding: 6px;
+  cursor: pointer;
+}
+
+.field-control[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 700;
+}

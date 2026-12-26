@@ -1,0 +1,98 @@
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  align-items: start;
+  gap: 48px;
+}
+
+.setup-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.setup-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 16px;
+}
+
+.setup-preview {
+  position: sticky;
+  top: 24px;
+}
+
+.setup-preview-title {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.switch {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border: 2px solid var(--olive);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.switch > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The real checkbox is invisible but still gets clicks and keys. */
+.switch input {
+  position: absolute;
+  opacity: 0;
+}
+
+.switch-track {
+  flex: none;
+  width: 56px;
+  height: 32px;
+  padding: 3px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: #dcdccd;
+}
+
+.switch-track::before {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  content: '';
+  transition: transform 120ms ease;
+}
+
+.switch input:checked + .switch-track {
+  background: #7fa35a;
+}
+
+.switch input:checked + .switch-track::before {
+  transform: translateX(24px);
+}
+
+.switch input:focus-visible + .switch-track {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--butter);
+}
+
+@media (max-width: 860px) {
+  .setup {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .setup-preview {
+    position: static;
+  }
+}

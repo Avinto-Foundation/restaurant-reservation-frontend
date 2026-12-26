@@ -1,0 +1,54 @@
+import { request } from './client'
+import { ApiError } from './errors'
+import type { ManagedRestaurant, Page, Restaurant } from './types'
+
+export interface RestaurantInput {
+  name: string
+  description: string
+  primary_color: string
+  secondary_color: string
+  is_published: boolean
+  /** Only set when the manager picked a new picture. */
+  logo: File | null
+}
+
+const MANAGE = '/manage/restaurant/'
+
+function toBody({ logo, ...fields }: RestaurantInput): object {
+  if (!logo) return fields
+  const form = new FormData()
+  for (const [name, value] of Object.entries(fields)) {
+    form.append(name, String(value))
+  }
+  form.append('logo', logo)
+  return form
+}
+
+export const restaurantsApi = {
+  list: (page: number, signal?: AbortSignal) =>
+    request<Page<Restaurant>>(`/restaurants/?page=${page}`, { signal }),
+
+  /** The manager's own restaurant, or null when there is none yet. */
+  async mine(signal?: AbortSignal): Promise<ManagedRestaurant | null> {
+    try {
+      return await request<ManagedRestaurant>(MANAGE, { auth: true, signal })
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null
+      throw error
+    }
+  },
+
+  create: (input: RestaurantInput) =>
+    request<ManagedRestaurant>(MANAGE, {
+      method: 'POST',
+      body: toBody(input),
+      auth: true,
+    }),
+
+  update: (input: RestaurantInput) =>
+    request<ManagedRestaurant>(MANAGE, {
+      method: 'PATCH',
+      body: toBody(input),
+      auth: true,
+    }),
+}

@@ -1,0 +1,54 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.form h1 {
+  font-size: clamp(30px, 6vw, 36px);
+}
+
+.role-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.role-choice legend {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.role-choice label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.role-choice label:has(:checked) {
+  border-color: var(--olive);
+  background: #f1f5e4;
+}
+
+.role-choice label > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.role-choice input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--olive);
+}

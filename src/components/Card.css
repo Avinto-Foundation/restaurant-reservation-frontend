@@ -1,0 +1,6 @@
+.card {
+  padding: clamp(20px, 5vw, 40px);
+  border: 2px solid var(--olive);
+  border-radius: 20px;
+  background: var(--paper);
+}

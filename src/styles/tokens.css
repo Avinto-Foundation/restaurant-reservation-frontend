@@ -1,0 +1,24 @@
+/* All Sweetable colours and fonts. Change them here, never in a component. */
+:root {
+  --olive: #5f6239;
+  --sage: #dfe6cc;
+  --rose-milk: #f4a9be;
+  --butter: #f9db7a;
+  --sky: #a9d3e6;
+  --ink: #3b3e1f;
+
+  --paper: #fffef8;
+  --blush: #fbdde5;
+  --cream: #fdf0c4;
+  --mist: #d8ecf4;
+  --daylight: #cfe6ee;
+  --line: #a3a68a;
+  --danger: #a5301a;
+
+  --font-title: Mali, 'Comic Sans MS', sans-serif;
+  --font-text: Nunito, system-ui, sans-serif;
+
+  --page-width: 1296px;
+  /* Space at the sides. On very wide screens it grows to centre the page. */
+  --page-gap: max(clamp(16px, 5vw, 72px), calc((100vw - var(--page-width)) / 2));
+}

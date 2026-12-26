@@ -1,0 +1,15 @@
+.form-alert {
+  padding: 12px 16px;
+  border: 2px solid var(--olive);
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.form-alert-error {
+  border-color: var(--danger);
+  background: var(--blush);
+}
+
+.form-alert-success {
+  background: var(--sage);
+}

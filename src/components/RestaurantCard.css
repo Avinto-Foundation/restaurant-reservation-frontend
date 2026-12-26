@@ -1,0 +1,44 @@
+.restaurant-card {
+  min-width: 0;
+}
+
+.restaurant-shop {
+  aspect-ratio: 413 / 270;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+.restaurant-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.restaurant-name h3 {
+  min-width: 0;
+  font-size: 24px;
+}
+
+.restaurant-name img {
+  flex: none;
+  border: 2px solid var(--olive);
+  border-radius: 12px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.restaurant-about {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.restaurant-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}

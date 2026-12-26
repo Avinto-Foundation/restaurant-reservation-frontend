@@ -1,0 +1,53 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 24px;
+  border: 2px solid var(--olive);
+  border-radius: 12px;
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+}
+
+.button:active {
+  transform: none;
+}
+
+.button-solid {
+  background: var(--olive);
+  color: var(--paper);
+}
+
+.button-light {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.button-pink {
+  border-color: var(--rose-milk);
+  background: var(--rose-milk);
+  color: var(--ink);
+}
+
+.button-large {
+  min-height: 58px;
+  padding: 8px 30px;
+  font-size: 20px;
+}
+
+.button[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.7;
+  transform: none;
+}
