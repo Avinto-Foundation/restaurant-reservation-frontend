@@ -5,11 +5,21 @@ import { ButtonLink } from './components/Button'
 import { Layout } from './components/Layout'
 import { MessagePage } from './components/MessagePage'
 import { HomePage } from './pages/HomePage'
+import { LayoutEditorPage } from './pages/LayoutEditorPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RestaurantSetupPage } from './pages/RestaurantSetupPage'
 
 const router = createBrowserRouter([
+  {
+    // The editor fills the whole window and has its own top bar.
+    path: '/manage/layout',
+    element: (
+      <RequireRole role="manager">
+        <LayoutEditorPage />
+      </RequireRole>
+    ),
+  },
   {
     element: <Layout />,
     children: [

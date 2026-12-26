@@ -15,6 +15,8 @@ export interface RoomOptions {
   tableStates?: Record<string, TableState>
   /** Tablecloth colour for the indoor tables. */
   themeColor?: string
+  /** false draws only the furniture, without floor and walls. */
+  shell?: boolean
 }
 
 const C = {
@@ -38,7 +40,7 @@ const C = {
   grassDark: '#b9cc97',
 }
 
-const WALL_HEIGHT = 3
+export const WALL_HEIGHT = 3
 const OUTDOOR: ZoneKind[] = ['terrace', 'balcony', 'riverside', 'oceanside']
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180
@@ -465,7 +467,7 @@ function shell(b: SceneBuilder, floor: RoomFloor, inside: number) {
 export function buildRoom(floor: RoomFloor, options: RoomOptions = {}): Scene {
   const b = new SceneBuilder()
   const zoneKinds = new Map(floor.zones.map((z) => [z.id, z.kind]))
-  shell(b, floor, indoorDepth(floor))
+  if (options.shell !== false) shell(b, floor, indoorDepth(floor))
   for (const it of floor.items) item(b, it, floor)
   for (const t of floor.tables) {
     const kind = t.zone ? zoneKinds.get(t.zone) : undefined

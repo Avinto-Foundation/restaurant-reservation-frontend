@@ -4,16 +4,20 @@ export class ApiError extends Error {
   readonly status: number
   /** Problems with single form fields, for example { email: "..." }. */
   readonly fields: Record<string, string>
+  /** The whole answer, for pages that need more than one message per field. */
+  readonly body: unknown
 
   constructor(
     status: number,
     message: string,
     fields: Record<string, string> = {},
+    body: unknown = null,
   ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.fields = fields
+    this.body = body
   }
 }
 
@@ -44,12 +48,12 @@ export function errorFromResponse(status: number, body: unknown): ApiError {
       : 'Something went wrong. Please try again.')
 
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return new ApiError(status, toText(body) || fallback)
+    return new ApiError(status, toText(body) || fallback, {}, body)
   }
 
   const { detail, non_field_errors, ...rest } = body as Record<string, unknown>
   const general = toText(detail) || toText(non_field_errors)
-  if (status !== 400) return new ApiError(status, general || fallback)
+  if (status !== 400) return new ApiError(status, general || fallback, {}, body)
 
   const fields: Record<string, string> = {}
   for (const [name, value] of Object.entries(rest)) {
@@ -61,6 +65,7 @@ export function errorFromResponse(status: number, body: unknown): ApiError {
     status,
     general || (hasFields ? 'Please check the marked fields.' : fallback),
     fields,
+    body,
   )
 }
 

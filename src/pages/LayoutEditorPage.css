@@ -1,0 +1,624 @@
+.editor-wide {
+  display: flex;
+  flex: 1;
+}
+
+.editor-wide[hidden] {
+  display: none;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 560px;
+}
+
+.editor-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  height: 76px;
+  padding: 0 32px;
+  border-bottom: 2px solid var(--olive);
+  background: var(--paper);
+}
+
+.editor-top .logo {
+  font-size: 30px;
+}
+
+.editor-top h1 {
+  overflow: hidden;
+  max-width: 300px;
+  font-size: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-top h1 a {
+  text-decoration: none;
+}
+
+.editor-top h1 a:hover {
+  text-decoration: underline;
+}
+
+.editor-status {
+  flex: 1;
+  color: var(--olive);
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Small round buttons: views, floors and panel tabs. */
+.editor-switch,
+.editor-floors,
+.panel-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.editor-switch button,
+.editor-floors button,
+.panel-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 2px solid var(--olive);
+  border-radius: 22px;
+  background: var(--paper);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor-switch button[aria-pressed='true'],
+.editor-floors button[aria-pressed='true'],
+.panel-tabs button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.floor-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--butter);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.editor-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #eef2e2;
+}
+
+/* The canvas fills everything; the panels lie on top of its sides. */
+.editor-stage,
+.editor-canvas,
+.editor-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.editor-canvas {
+  touch-action: none;
+  user-select: none;
+}
+
+.editor-canvas canvas + canvas {
+  pointer-events: none;
+}
+
+.editor-left,
+.editor-right {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  padding: 20px;
+  background: var(--paper);
+  transition: transform 500ms ease, visibility 500ms;
+}
+
+.editor-left {
+  left: 0;
+  width: 264px;
+  border-right: 2px solid var(--olive);
+}
+
+.editor-right {
+  right: 0;
+  width: 316px;
+  border-left: 2px solid var(--olive);
+}
+
+.editor-left[inert] {
+  visibility: hidden;
+  transform: translateX(-100%);
+}
+
+.editor-right[inert] {
+  visibility: hidden;
+  transform: translateX(100%);
+}
+
+.editor-left > *,
+.editor-right > * {
+  flex: none;
+}
+
+.editor-right h2 {
+  font-size: 28px;
+}
+
+.panel-tabs button {
+  flex: 1;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: 14px;
+}
+
+.tray {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tray-piece {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0 0 8px;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #eef2e2;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.tray-piece:hover {
+  border-color: var(--olive);
+}
+
+.tray-picture {
+  display: grid;
+  width: 100%;
+  height: 84px;
+  place-items: center;
+}
+
+.tray-area {
+  width: 64px;
+  height: 44px;
+  border: 2px dashed var(--ink);
+  background: rgb(249 219 122 / 45%);
+}
+
+.piece-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.piece-list button {
+  width: 100%;
+  padding: 9px 12px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #eef2e2;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.piece-list button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--butter);
+}
+
+.piece-problem {
+  display: block;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.panel-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.editor-right .field-control {
+  min-height: 44px;
+  padding: 6px 12px;
+}
+
+.panel-pair {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: start;
+  gap: 12px;
+}
+
+.panel-pair .button {
+  padding: 8px;
+}
+
+.panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel-label {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.panel-value {
+  font-weight: 700;
+}
+
+.panel-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.panel-check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--olive);
+}
+
+.feature-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.feature-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-left: 12px;
+  border: 2px solid var(--olive);
+  border-radius: 18px;
+  background: var(--sage);
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.feature-list button,
+.photos li button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.feature-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.feature-add .button {
+  min-height: 44px;
+  padding: 4px 14px;
+}
+
+.photos ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.photos li {
+  position: relative;
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--olive);
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.photos li button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-size: 16px;
+}
+
+/* The real file input is invisible but still gets clicks and keys. */
+.photo-add {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 2px dashed var(--olive);
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.photo-add input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.photo-add:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.seat-preview {
+  height: 150px;
+  overflow: hidden;
+  border: 2px solid var(--olive);
+  border-radius: 18px;
+  background: var(--daylight);
+}
+
+.editor-floors {
+  position: absolute;
+  top: 12px;
+  left: 284px;
+  max-width: calc(100% - 264px - 316px - 40px);
+  flex-wrap: wrap;
+}
+
+.editor-floors button {
+  min-height: 38px;
+  max-width: 200px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* In the middle of the free part between the panels. */
+.editor-tools,
+.editor-hint,
+.editor-message,
+.editor-notices,
+.editor-empty {
+  position: absolute;
+  left: calc(264px + (100% - 264px - 316px) / 2);
+  transform: translateX(-50%);
+}
+
+.editor-tools {
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border: 2px solid var(--olive);
+  border-radius: 16px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.editor-tools button {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor-tools button:hover {
+  background: var(--sage);
+}
+
+.editor-tools button[aria-disabled='true'] {
+  color: #8b8d74;
+  cursor: default;
+}
+
+.editor-zoom {
+  min-width: 46px;
+  text-align: center;
+}
+
+.editor-grid-note {
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--sage);
+}
+
+.editor-hint {
+  bottom: 78px;
+  padding: 8px 16px;
+  border: 2px solid var(--olive);
+  border-radius: 22px;
+  background: var(--paper);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.editor-notices {
+  top: 62px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(560px, calc(100% - 264px - 316px - 32px));
+}
+
+.editor-notices button {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* A short message. Screen readers read it too. */
+.editor-message {
+  bottom: 128px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.editor-message:empty {
+  display: none;
+}
+
+.editor-empty {
+  top: 24%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 420px;
+  text-align: center;
+}
+
+.editor-empty h2 {
+  font-size: 30px;
+}
+
+.publish-card {
+  position: absolute;
+  z-index: 2;
+  top: 40px;
+  right: 40px;
+  width: 400px;
+  max-height: calc(100% - 60px);
+  overflow-y: auto;
+}
+
+.publish-card .card {
+  padding: 26px 28px;
+  border-radius: 26px;
+}
+
+.publish-card h1 {
+  margin-bottom: 10px;
+  font-size: 32px;
+}
+
+.publish-card ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.publish-card li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.publish-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.floor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* A locked layout: show the values, not an empty form. */
+.panel-fields:disabled .feature-add,
+.panel-fields:disabled .feature-list button {
+  display: none;
+}
+
+.panel-fields:disabled .feature-list li {
+  padding: 4px 12px;
+}
+
+/* :disabled also matches fields inside the disabled fieldset. */
+.editor-right .field-control:disabled {
+  border-style: dashed;
+  border-color: var(--line);
+  background: #e9eadf;
+  color: #5f6150;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.panel-fields:disabled .panel-check {
+  color: #5f6150;
+  cursor: not-allowed;
+}
+
+.panel-fields:disabled .panel-check input {
+  cursor: not-allowed;
+}

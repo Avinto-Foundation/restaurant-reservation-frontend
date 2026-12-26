@@ -56,20 +56,56 @@ export function seatCamera(x: number, y: number, lookX: number, lookY: number): 
   }
 }
 
-/** A camera part of the way from a to b. k goes from 0 to 1. */
-export function mixCameras(a: Camera, b: Camera, k: number): Camera {
-  const mix = (p: number, q: number) => p + (q - p) * k
-  const mixVec = (p: Vec3, q: Vec3): Vec3 => [
-    mix(p[0], q[0]),
-    mix(p[1], q[1]),
-    mix(p[2], q[2]),
-  ]
+/** A camera described by its angles around a target, like a drone. */
+export interface Orbit {
+  target: Vec3
+  /** Turn around the target, in degrees. 0 looks from the front. */
+  yaw: number
+  /** Height angle in degrees. 90 looks straight down. */
+  pitch: number
+  distance: number
+  zoom: number
+  offsetX: number
+  offsetY: number
+}
+
+export function orbitCamera(orbit: Orbit): Camera {
+  const yaw = (orbit.yaw * Math.PI) / 180
+  // Exactly 90 degrees would leave the camera without a direction for "up".
+  const pitch = (Math.min(orbit.pitch, 89.97) * Math.PI) / 180
+  const flat = orbit.distance * Math.cos(pitch)
+  const [x, y, z] = orbit.target
   return {
-    eye: mixVec(a.eye, b.eye),
-    target: mixVec(a.target, b.target),
+    eye: [
+      x + flat * Math.sin(yaw),
+      y + flat * Math.cos(yaw),
+      z + orbit.distance * Math.sin(pitch),
+    ],
+    target: orbit.target,
+    zoom: orbit.zoom,
+    offsetX: orbit.offsetX,
+    offsetY: orbit.offsetY,
+  }
+}
+
+/**
+ * Part of the way from a to b; k goes from 0 to 1. Mixing angles instead of
+ * positions makes the camera swing around the room without a sudden spin.
+ */
+export function mixOrbits(a: Orbit, b: Orbit, k: number): Orbit {
+  const mix = (p: number, q: number) => p + (q - p) * k
+  return {
+    target: [
+      mix(a.target[0], b.target[0]),
+      mix(a.target[1], b.target[1]),
+      mix(a.target[2], b.target[2]),
+    ],
+    yaw: mix(a.yaw, b.yaw),
+    pitch: mix(a.pitch, b.pitch),
+    distance: mix(a.distance, b.distance),
     zoom: mix(a.zoom, b.zoom),
-    offsetX: mix(a.offsetX ?? 0, b.offsetX ?? 0),
-    offsetY: mix(a.offsetY ?? 0, b.offsetY ?? 0),
+    offsetX: mix(a.offsetX, b.offsetX),
+    offsetY: mix(a.offsetY, b.offsetY),
   }
 }
 

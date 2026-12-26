@@ -130,13 +130,19 @@ export interface FloorItem extends LayoutBox {
   rotation: number
 }
 
-export interface FloorLayout {
+/** A floor without the things on it. */
+export interface Floor {
   id: number
   name: string
   position: number
   width: number
   height: number
   version: number
+  /** Only in the manager's answers. */
+  layout_status?: LayoutStatus
+}
+
+export interface FloorLayout extends Floor {
   zones: Zone[]
   tables: FloorTable[]
   items: FloorItem[]
