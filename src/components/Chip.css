@@ -1,0 +1,26 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 2px solid var(--olive);
+  border-radius: 22px;
+  background: var(--paper);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chip-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.chip-butter {
+  background: var(--butter);
+}
+
+.chip-sage {
+  background: var(--sage);
+}

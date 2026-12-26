@@ -1,75 +1,62 @@
-# React + TypeScript + Vite
+# Sweetable Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The website of the Restaurant Table Reservation Platform, a capstone project.
+Guests find a restaurant and pick their exact table in a small 3D room. Managers
+set up their restaurant.
 
-Currently, two official plugins are available:
+> Built so far: design system, 3D room, home page, register, login and
+> restaurant setup. The layout editor and booking pages are not built yet.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Stack:** React, TypeScript, Vite, React Router, plain Canvas 2D
 
-## React Compiler
+## Setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+You need Node.js 22 or newer and the
+[backend](https://github.com/Avinto-Foundation/restaurant-reservation-backend)
+running at http://127.0.0.1:8000.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm install
+Copy-Item .env.example .env
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open http://localhost:5173. Use `localhost`, not `127.0.0.1`: the backend only
+answers the addresses in its `CORS_ALLOWED_ORIGINS`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the site for development |
+| `npm run lint` | Check the code style |
+| `npm run build` | Check the types and build the site into `dist/` |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+`VITE_API_URL` in `.env` is the address of the API. Never commit `.env`.
 
-```
+## Folders
+
+| Folder | What is inside |
+| --- | --- |
+| `design/` | The original designs, for reference only |
+| `src/api/` | API types, the API client and one file per topic |
+| `src/auth/` | Who is logged in, and pages for one role only |
+| `src/components/` | Design system: Button, Chip, Field, Card, Gingham, PixelSticker |
+| `src/pages/` | One file per page |
+| `src/room/` | The 3D room |
+| `src/styles/` | Colours, fonts and basic styles |
+
+## How the 3D room works
+
+1. `scene.ts` turns a floor from the API into flat coloured shapes, in metres.
+2. `camera.ts` works out where each point lands on the screen: far things get
+   smaller.
+3. `draw.ts` paints the shapes from far to near, so near things cover far ones.
+
+`<RoomCanvas floor={...} />` does all three, and draws again when its size
+changes. The API gives the top-left corner of each object before rotation, and
+objects turn around their centre.
+
+## How login works
+
+The API gives an access token (30 minutes) and a refresh token (7 days). The
+client sends the access token. After a 401 it asks once for a new one and repeats
+the request. If that fails too, the user has to log in again.

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sweetable screens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#c9c9c0;font-family:Nunito,sans-serif;color:#3b3e1f;font-size:16px;line-height:1.45}
+.screen{width:1440px;height:900px;position:relative;overflow:hidden;background:#fffef8;margin:0 0 60px}
+h1,h2,h3,p{margin:0}h1,h2,h3,.m{font-family:Mali,sans-serif;font-weight:700;line-height:1.15}
+canvas,img.cv{display:block}.row{display:flex;align-items:center}.col{display:flex;flex-direction:column}.sp{justify-content:space-between}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:12px;background:#5f6239;color:#fffef8;font-family:Mali;font-weight:700;font-size:17px;white-space:nowrap}
+.btn.l{background:#fffef8;color:#3b3e1f;border:2px solid #5f6239}.btn.p{background:#f4a9be;color:#3b3e1f}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:22px;border:2px solid #5f6239;background:#fffef8;font-weight:700;font-size:15px;white-space:nowrap}.chip.on{background:#3b3e1f;color:#fffef8;border-color:#3b3e1f}
+.card{background:#fffef8;border:2px solid #5f6239;border-radius:20px}.muted{color:#5f6239}.sm{font-size:14px}.b{font-weight:800}
+.field{border:2px solid #a3a68a;border-radius:12px;height:52px;padding:0 16px;display:flex;align-items:center;background:#fff}.lab{font-weight:800;font-size:14px;margin-bottom:6px}
+.tag{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 8px;border-radius:16px;border:2px solid #3b3e1f;background:#fffef8;font-family:Mali;font-weight:700;font-size:15px;line-height:1;white-space:nowrap}
+.tag.booked,.tag.blocked,.tag.small{background:#dcdccd}.tag.held{background:#a9d3e6}.tag.sel{background:#f9db7a;height:40px;font-size:18px}.tag.soon{background:#f9db7a}.tag.seated{background:#f4a9be}
+.top{height:76px;padding:0 32px;border-bottom:2px solid #5f6239;background:#fffef8}
+.logo{font-family:Mali;font-weight:700;font-size:30px;color:#5f6239;letter-spacing:-.5px;line-height:1}
+.abs{position:absolute}
+</style></head><body>
+
+<!-- STYLE -->
+<section class="screen" id="style" data-name="00 Style" style="height:760px;padding:56px 64px">
+ <div class="row sp" style="align-items:flex-end"><div><h1 style="font-size:52px">The Sweetable look</h1><p class="muted" style="font-size:19px;margin-top:8px">A picnic-cloth restaurant guide where every booking starts inside a little toy room.</p></div><div class="logo" style="font-size:44px">Sweetable</div></div>
+ <div class="row" style="gap:16px;margin-top:36px">
+  <div class="col" style="flex:1"><div style="height:104px;border-radius:16px;background:#5f6239"></div><p class="b" style="margin-top:8px">Olive</p><p class="sm muted">#5F6239</p></div>
+  <div class="col" style="flex:1"><div style="height:104px;border-radius:16px;background:#dfe6cc"></div><p class="b" style="margin-top:8px">Sage</p><p class="sm muted">#DFE6CC</p></div>
+  <div class="col" style="flex:1"><div style="height:104px;border-radius:16px;background:#f4a9be"></div><p class="b" style="margin-top:8px">Rose milk</p><p class="sm muted">#F4A9BE</p></div>
+  <div class="col" style="flex:1"><div style="height:104px;border-radius:16px;background:#f9db7a"></div><p class="b" style="margin-top:8px">Butter</p><p class="sm muted">#F9DB7A</p></div>
+  <div class="col" style="flex:1"><div style="height:104px;border-radius:16px;background:#a9d3e6"></div><p class="b" style="margin-top:8px">Sky</p><p class="sm muted">#A9D3E6</p></div>
+  <div class="col" style="flex:1"><div style="height:104px;border-radius:16px;background:#3b3e1f"></div><p class="b" style="margin-top:8px">Ink</p><p class="sm muted">#3B3E1F</p></div>
+ </div>
+ <div class="row" style="gap:48px;margin-top:36px;align-items:flex-start">
+  <div style="width:400px"><p class="m" style="font-size:44px">Mali for smiles</p><p style="font-size:18px;margin-top:10px">Nunito for everything people need to read quickly: times, prices, names and rules.</p><div class="row" style="gap:12px;margin-top:22px"><span class="btn">Hold this table</span><span class="btn l">See whole room</span></div></div>
+  <div style="flex:1"><canvas data-scene="gingham:x:40" data-foot="#fffef8" style="width:100%;height:104px"></canvas><canvas data-scene="stripe:#f4a9be:#fffef8:28" data-foot="#fffef8" style="width:100%;height:84px;margin-top:12px"></canvas></div>
+ </div>
+ <div class="row sp" style="margin-top:34px;gap:16px">
+  <div class="row" style="gap:12px"><canvas data-scene="px:free" style="width:40px;height:36px"></canvas><b>Free</b></div><div class="row" style="gap:12px"><canvas data-scene="px:star" style="width:40px;height:40px"></canvas><b>Your pick</b></div><div class="row" style="gap:12px"><canvas data-scene="px:held" style="width:36px;height:40px"></canvas><b>On hold</b></div><div class="row" style="gap:12px"><canvas data-scene="px:booked" style="width:36px;height:36px"></canvas><b>Booked</b></div><div class="row" style="gap:12px"><canvas data-scene="px:blocked" style="width:36px;height:36px"></canvas><b>Closed</b></div><div class="row" style="gap:12px"><canvas data-scene="px:small" style="width:38px;height:38px"></canvas><b>Too small</b></div><div class="row" style="gap:12px"><canvas data-scene="px:window" style="width:42px;height:38px"></canvas><b>Window</b></div><div class="row" style="gap:12px"><canvas data-scene="px:mic" style="width:36px;height:40px"></canvas><b>Stage</b></div><div class="row" style="gap:12px"><canvas data-scene="px:umbrella" style="width:46px;height:38px"></canvas><b>Terrace</b></div>
+ </div>
+ <p class="muted" style="margin-top:26px;font-size:17px">Pixel stickers mark what a table is like and whether it is free, so nobody has to rely on colour alone.</p>
+</section>
+
+<!-- LANDING -->
+<section class="screen" id="home" data-name="01 Home" style="height:2030px">
+ <div class="row" style="height:44px;background:#5f6239;color:#fffef8;justify-content:center;font-family:Mali;font-weight:500">Looking for a table to reserve for tonight?</div>
+ <canvas data-scene="gingham:x:46" data-foot="#fffef8" style="width:1440px;height:104px"></canvas>
+ <div class="row" style="padding:18px 72px 22px;gap:28px"><div class="logo" style="font-size:40px">Sweetable</div><div class="chip">Lalitpur</div><div class="field" style="flex:1;color:#5f6239">Search restaurants, cuisines, etc.</div><div class="chip">Fri 1 Jan, 7:30 PM</div><div class="chip">4 guests</div><span class="btn l">Sign in</span></div>
+ <div style="position:relative;height:640px;background:#cfe6ee;overflow:hidden">
+  <canvas class="abs" data-scene="room" data-cam="hero" data-f="1.36" data-oy="-22" data-labels="hero" style="left:560px;top:0;width:880px;height:640px"></canvas>
+  <div class="abs" style="left:72px;top:92px;width:470px"><h1 style="font-size:84px;line-height:1.02">Good food, better company.</h1><p style="font-size:21px;margin:22px 0 28px">Discover restaurants, pick your spot and book it in just a few clicks.</p><span class="btn" data-go="room" style="height:58px;font-size:20px;padding:0 30px">Book a table</span></div>
+ </div>
+ <canvas data-scene="stripe:#cfe6ee:#cfe6ee:60" data-foot="#fffef8" style="width:1440px;height:26px"></canvas>
+ <div style="padding:40px 72px 0"><div class="row sp"><h2 style="font-size:38px">Nearby restaurants</h2><span class="btn l">See all</span></div>
+  <div class="row" style="gap:28px;margin-top:22px;align-items:stretch">
+   <div style="flex:1"><div style="background:#fbdde5;border-radius:24px"><canvas data-scene="shop:0" style="width:413px;height:270px"></canvas></div><h3 style="font-size:24px;margin-top:14px">Jyozz</h3><p class="muted">Kupondole, Lalitpur. 6 tables free tonight</p><div class="row" style="gap:10px;margin-top:12px"><span class="chip on">7:00 PM</span><span class="chip on">7:30 PM</span><span class="chip">More</span></div></div>
+   <div style="flex:1"><div style="background:#fdf0c4;border-radius:24px"><canvas data-scene="shop:1" style="width:413px;height:270px"></canvas></div><h3 style="font-size:24px;margin-top:14px">Kharayo Bakes</h3><p class="muted">Kupondole, Lalitpur. 9 tables free tonight</p><div class="row" style="gap:10px;margin-top:12px"><span class="chip on">7:00 PM</span><span class="chip on">7:30 PM</span><span class="chip">More</span></div></div>
+   <div style="flex:1"><div style="background:#d8ecf4;border-radius:24px"><canvas data-scene="shop:2" style="width:413px;height:270px"></canvas></div><h3 style="font-size:24px;margin-top:14px">Shinchau</h3><p class="muted">Kupondole, Lalitpur. 3 tables free tonight</p><div class="row" style="gap:10px;margin-top:12px"><span class="chip on">7:00 PM</span><span class="chip">Waitlist</span><span class="chip">More</span></div></div>
+  </div></div>
+ <div class="abs" style="left:0;top:1446px;width:1440px;height:290px;background:#dfe6cc;padding:40px 72px"><h2 style="font-size:38px">How it works</h2>
+  <div class="row" style="gap:40px;margin-top:26px;align-items:flex-start"><div class="row" style="flex:1;gap:18px;align-items:flex-start"><canvas data-scene="px:cup" style="width:80px;height:72px;flex:none"></canvas><div><h3 style="font-size:23px">Check out restaurants</h3><p style="margin-top:4px">See who has tables free at your time.</p></div></div><div class="row" style="flex:1;gap:18px;align-items:flex-start"><canvas data-scene="px:star" style="width:76px;height:76px;flex:none"></canvas><div><h3 style="font-size:23px">Pick your exact table</h3><p style="margin-top:4px">Step inside the room and try the view from each seat.</p></div></div><div class="row" style="flex:1;gap:18px;align-items:flex-start"><canvas data-scene="px:free" style="width:80px;height:72px;flex:none"></canvas><div><h3 style="font-size:23px">Get your confirmation</h3><p style="margin-top:4px">It lands in your email. Now be on your way!</p></div></div></div></div>
+ <div class="abs" style="left:0;top:1716px;width:1440px;height:314px"><canvas data-scene="gingham:x:58" style="width:1440px;height:314px"></canvas><div class="abs" style="left:0;top:0"><canvas data-scene="stripe:#dfe6cc:#dfe6cc:60" style="width:1440px;height:16px"></canvas></div>
+  <div class="card abs" style="left:370px;top:62px;width:700px;padding:32px 40px;text-align:center;border-width:3px;border-radius:32px"><h2 style="font-size:32px;line-height:1.3">Book your table now, and be with your loved ones over good food.</h2></div>
+  <div class="row abs" style="left:0;bottom:0;width:1440px;height:48px;background:#3b3e1f;color:#fffef8;padding:0 72px;gap:32px;font-weight:700"><span style="flex:1">2026 Sweetable</span><span>About</span><span>Terms</span><span>For restaurants</span></div></div>
+</section>
+
+<!-- ROOM -->
+<section class="screen" id="room" data-name="02 Pick a table" style="background:#cfe6ee">
+ <canvas class="abs" id="roomcv" data-scene="room" data-cam="room" data-labels="room" style="left:0;top:76px;width:1080px;height:824px"></canvas>
+ <div class="top row sp abs" style="left:0;top:0;width:1440px"><div class="row" style="gap:22px"><span class="logo">Sweetable</span><h2 style="font-size:24px">Kharayo Bakes</h2></div><div class="row" style="gap:10px"><span class="chip">Fri 1 Jan</span><span class="chip">7:30 to 9:30 PM</span><span class="chip">4 guests</span><span class="chip on">Map</span><span class="chip">List</span></div></div>
+ <div class="row abs" style="left:24px;top:96px;gap:10px"><span class="chip on">Ground floor, 6 free</span><span class="chip">Rooftop, 3 free</span></div>
+ <div class="card row abs" style="left:24px;bottom:22px;padding:12px 18px;gap:20px;font-weight:700;font-size:14px"><span class="row" style="gap:7px"><canvas data-scene="px:free" style="width:20px;height:18px"></canvas>Free</span><span class="row" style="gap:7px"><canvas data-scene="px:held" style="width:18px;height:20px"></canvas>On hold</span><span class="row" style="gap:7px"><canvas data-scene="px:booked" style="width:18px;height:18px"></canvas>Booked</span><span class="row" style="gap:7px"><canvas data-scene="px:blocked" style="width:18px;height:18px"></canvas>Closed</span><span class="row" style="gap:7px"><canvas data-scene="px:small" style="width:20px;height:20px"></canvas>Too small</span></div>
+ <div class="row abs" style="left:884px;bottom:22px;gap:8px"><span class="btn l" style="width:48px;padding:0;font-size:24px">−</span><span class="btn l" style="width:48px;padding:0;font-size:24px">+</span><span class="btn l" style="padding:0 16px">Fit</span></div>
+ <div class="col abs" style="left:1080px;top:76px;width:360px;height:824px;background:#fffef8;border-left:2px solid #5f6239;padding:28px 26px">
+  <h2 style="font-size:32px">Where would you like to sit?</h2><p class="muted" style="margin-top:8px">Tap a table and you will be taken to that seat.</p>
+  <p class="lab" style="margin-top:24px">Area</p><div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip on">All</span><span class="chip"><canvas data-scene="px:window" style="width:20px;height:18px"></canvas>Window</span><span class="chip"><canvas data-scene="px:mic" style="width:18px;height:20px"></canvas>Stage</span><span class="chip"><canvas data-scene="px:umbrella" style="width:22px;height:18px"></canvas>Terrace</span><span class="chip">Indoor</span></div>
+  <p class="lab" style="margin-top:24px">Good to know</p><p>Window tables ask for a NPR 500 deposit and stage tables NPR 800. It comes off your final bill.</p>
+  <div style="flex:1"></div>
+  <div style="background:#dfe6cc;border-radius:18px;padding:18px 20px"><h3 style="font-size:20px">Not fussy?</h3><p style="margin:4px 0 14px">We will choose the best fit for 4 people.</p><span class="btn" style="width:100%">Any table</span></div>
+ </div>
+</section>
+
+<!-- SEAT -->
+<section class="screen" id="seat" data-name="03 Sit at the table" style="background:#cfe6ee">
+ <canvas class="abs" data-scene="room" data-seat="5" data-oy="60" style="left:0;top:76px;width:1440px;height:824px"></canvas>
+ <div class="top row sp abs" style="left:0;top:0;width:1440px"><div class="row" style="gap:22px"><span class="logo">Sweetable</span><h2 style="font-size:24px">Kharayo Bakes</h2></div><div class="row" style="gap:10px"><span class="chip">Fri 1 Jan</span><span class="chip">7:30 to 9:30 PM</span><span class="chip">4 guests</span></div></div>
+ <span class="btn l abs" data-go="room" style="left:28px;top:100px">See whole room</span>
+ <div class="chip abs" style="left:28px;bottom:28px">Drag to look around</div>
+ <div class="card abs" style="right:32px;top:104px;width:372px;padding:26px 26px 24px;border-radius:26px">
+  <div class="row sp"><h1 style="font-size:40px">Table 5</h1><canvas data-scene="px:mic" style="width:40px;height:45px"></canvas></div>
+  <p style="font-size:18px;margin-top:4px">Front row, live music</p>
+  <div class="col" style="margin-top:18px;border-top:2px dashed #a3a68a"><div class="row sp" style="padding:11px 0;border-bottom:2px dashed #a3a68a"><span class="muted">Seats</span><b>2 to 4 guests</b></div><div class="row sp" style="padding:11px 0;border-bottom:2px dashed #a3a68a"><span class="muted">Area</span><b>Stage, ground floor</b></div><div class="row sp" style="padding:11px 0"><span class="muted">Deposit</span><b>NPR 800</b></div></div>
+  <div class="row" style="gap:12px;background:#f9db7a;border-radius:14px;padding:12px 14px;margin:10px 0 16px"><canvas data-scene="px:held" style="width:24px;height:27px"></canvas><p class="sm" style="flex:1"><b>Yours for 2:48.</b> Nobody else can take it while you decide.</p></div>
+  <span class="btn" data-go="pay" style="width:100%;height:54px;font-size:19px">Book this table</span><p class="sm muted" style="text-align:center;margin-top:10px">Deposit comes off your final bill</p>
+ </div>
+</section>
+
+<!-- PAY -->
+<section class="screen" id="pay" data-name="04 Details and deposit" style="background:#dfe6cc">
+ <canvas class="abs" data-scene="gingham:x:46" data-foot="#dfe6cc" style="left:0;top:76px;width:1440px;height:112px"></canvas>
+ <div class="top row sp abs" style="left:0;top:0;width:1440px"><div class="row" style="gap:22px"><span class="logo">Sweetable</span><h2 style="font-size:24px">Kharayo Bakes</h2></div><div class="chip" style="background:#f9db7a"><canvas data-scene="px:held" style="width:18px;height:20px"></canvas>Table 5 is held for 8:36</div></div>
+ <div class="card abs" style="left:120px;top:140px;width:740px;height:640px;padding:34px 40px">
+  <h1 style="font-size:36px">Almost there, Asha</h1>
+  <div class="row" style="gap:20px;margin-top:22px"><div style="flex:1"><p class="lab">Full name</p><div class="field">Asha Gurung</div></div><div style="flex:1"><p class="lab">Phone</p><div class="field">+977 98XXXXXXXX</div></div></div>
+  <p class="lab" style="margin-top:18px">Email for your confirmation</p><div class="field">asha@example.com</div>
+  <p class="lab" style="margin-top:18px">Anything we should know? (optional)</p><div class="field" style="height:76px;align-items:flex-start;padding-top:12px">One nut allergy, and it is a birthday</div>
+  <h2 style="font-size:24px;margin-top:26px">Pay the deposit</h2>
+  <div class="row" style="gap:16px;margin-top:12px"><div style="flex:1;border:3px solid #5f6239;background:#f1f5e4;border-radius:16px;padding:14px 18px" class="row sp"><div><b style="font-size:18px">eSewa</b><p class="sm muted">Pay in rupees</p></div><canvas data-scene="px:star" style="width:26px;height:26px"></canvas></div><div style="flex:1;border:2px solid #a3a68a;border-radius:16px;padding:15px 19px"><b style="font-size:18px">Card with Stripe</b><p class="sm muted">Visa or Mastercard</p></div></div>
+  <div class="row" style="gap:16px;margin-top:24px"><span class="btn" data-go="done" style="flex:1;height:54px;font-size:19px">Pay NPR 800 and book</span><span class="btn l" data-go="seat" style="height:54px">Back</span></div>
+ </div>
+ <div class="card abs" style="left:900px;top:140px;width:420px;overflow:hidden"><div style="background:#cfe6ee"><canvas data-scene="room" data-seat="5" data-oy="20" style="width:416px;height:236px"></canvas></div><div style="padding:22px 26px 24px"><h2 style="font-size:26px">Table 5, stage side</h2><p style="margin-top:6px">Fri 1 January 2027<br>7:30 to 9:30 PM, 4 guests</p><div class="row sp b" style="margin-top:14px;padding-top:14px;border-top:2px dashed #a3a68a;font-size:18px"><span>Deposit today</span><span>NPR 800</span></div></div></div>
+ <div class="card abs" style="left:900px;top:596px;width:420px;padding:22px 26px"><h3 style="font-size:20px">If plans change</h3><div class="row sp" style="margin-top:12px"><span>More than 24 hours before</span><b>Full refund</b></div><div class="row sp" style="margin-top:8px"><span>24 to 4 hours before</span><b>Half back</b></div><div class="row sp" style="margin-top:8px"><span>Less than 4 hours, or no-show</span><b>No refund</b></div></div>
+</section>
+
+<!-- DONE -->
+<section class="screen" id="done" data-name="05 Booked" style="background:#f4a9be">
+ <canvas class="abs" data-scene="stripe:#f4a9be:#fbdde5:60" style="left:0;top:0;width:1440px;height:900px"></canvas>
+ <canvas class="abs" data-scene="gingham:x:46" data-foot="#fbdde5" style="left:0;top:0;width:1440px;height:0px"></canvas>
+ <div class="abs row" style="left:170px;top:150px;width:1100px;height:560px;background:#fffef8;border:3px solid #3b3e1f;border-radius:36px;overflow:hidden;align-items:stretch">
+  <div style="flex:1;padding:52px 56px"><h1 style="font-size:64px">See you Friday!</h1><p style="font-size:20px;margin-top:12px;max-width:520px">Table 5 at Kharayo Bakes is yours. We sent the details to asha@example.com.</p>
+   <div class="row" style="gap:44px;margin-top:36px"><div><p class="muted">When</p><p class="m" style="font-size:24px;margin-top:4px">1 Jan, 7:30 PM</p></div><div><p class="muted">Guests</p><p class="m" style="font-size:24px;margin-top:4px">4</p></div><div><p class="muted">Deposit paid</p><p class="m" style="font-size:24px;margin-top:4px">NPR 800</p></div></div>
+   <div class="row" style="gap:14px;margin-top:48px"><span class="btn">Add to calendar</span><span class="btn l">Change or cancel</span></div><p class="muted sm" style="margin-top:18px">Free cancellation until 7:30 PM on Thu 31 December.</p></div>
+  <div class="col" style="width:350px;background:#f9db7a;border-left:4px dashed #3b3e1f;padding:40px 34px;align-items:center;justify-content:space-between"><canvas data-scene="item:stageround" style="width:270px;height:220px"></canvas><div style="text-align:center"><p>Booking reference</p><p class="m" style="font-size:40px;margin-top:6px">SWT-7K2P</p><p class="sm" style="margin-top:8px">Show this when you arrive</p></div></div>
+ </div>
+ <span class="logo abs" style="left:170px;top:78px;color:#3b3e1f;font-size:38px">Sweetable</span>
+</section>
+
+<!-- EDITOR -->
+<section class="screen" id="editor" data-name="06 Manager: build the floor" style="background:#eef2e2">
+ <canvas class="abs" data-scene="room" data-cam="top" data-sel="5" data-f="3.85" style="left:264px;top:132px;width:860px;height:704px"></canvas>
+ <div class="top row sp abs" style="left:0;top:0;width:1440px"><div class="row" style="gap:18px"><span class="logo">Sweetable</span><h2 style="font-size:22px">Kharayo Bakes</h2><span class="chip" style="height:34px;background:#f9db7a">Draft, only you can see it</span></div><div class="row" style="gap:10px"><span class="chip on">Plan</span><span class="chip" data-go="editor3d">3D</span><span class="btn l">Save draft</span><span class="btn" data-go="editor3d">Publish</span></div></div>
+ <div class="abs" style="left:0;top:76px;width:264px;height:824px;background:#fffef8;border-right:2px solid #5f6239;padding:22px 20px"><h2 style="font-size:24px">Furniture</h2><p class="sm muted" style="margin:4px 0 14px">Drag a piece onto the floor</p><div style="display:grid;grid-template-columns:106px 106px;gap:12px" id="tray"></div></div>
+ <div class="row abs" style="left:284px;top:88px;gap:8px"><span class="chip on" style="height:38px">Ground floor</span><span class="chip" style="height:38px">Rooftop</span><span class="chip" style="height:38px">Add floor</span></div>
+ <div class="card row abs" style="left:444px;top:842px;padding:5px;gap:4px;border-radius:16px;font-weight:700;font-size:14px"><span style="padding:9px 14px">Undo</span><span style="padding:9px 14px">Redo</span><span style="padding:9px 14px">Copy</span><span style="padding:9px 14px">Zoom 100%</span><span style="padding:9px 14px">Fit</span><span style="padding:9px 14px;background:#dfe6cc;border-radius:11px">Grid 0.5 m</span></div>
+ <div class="col abs" style="left:1124px;top:76px;width:316px;height:824px;background:#fffef8;border-left:2px solid #5f6239;padding:22px 24px;gap:14px">
+  <div class="row sp"><h2 style="font-size:28px">Table 5</h2><span class="chip" style="height:34px">Round</span></div>
+  <div class="row" style="gap:12px"><div style="flex:1"><p class="lab">Fewest guests</p><div class="field sp">2</div></div><div style="flex:1"><p class="lab">Most guests</p><div class="field">4</div></div></div>
+  <div><p class="lab">Area</p><div class="field row"><canvas data-scene="px:mic" style="width:20px;height:22px;margin-right:10px"></canvas>Stage</div></div>
+  <div><p class="lab">Features</p><div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip" style="height:36px;background:#dfe6cc">Live music</span><span class="chip" style="height:36px;background:#dfe6cc">Front row</span><span class="chip" style="height:36px">Add</span></div></div>
+  <div><p class="lab">Deposit (NPR)</p><div class="field">800</div></div>
+  <div class="row" style="gap:12px"><div style="flex:1"><p class="lab">Turn</p><div class="field">0°</div></div><div style="flex:1"><p class="lab">Photos</p><div class="field">Add photo</div></div></div>
+  <div style="background:#cfe6ee;border:2px solid #5f6239;border-radius:18px;overflow:hidden;flex:none"><canvas data-scene="room" data-seat="5" style="width:264px;height:136px"></canvas></div><p class="sm muted" style="margin-top:-6px">What guests see from this table</p>
+ </div>
+</section>
+
+<!-- EDITOR 3D -->
+<section class="screen" id="editor3d" data-name="07 Manager: 3D check and publish" style="background:#cfe6ee">
+ <canvas class="abs" data-scene="room" data-cam="corner" data-f="1.5" data-ox="-210" data-oy="-20" style="left:0;top:76px;width:1440px;height:824px"></canvas>
+ <div class="top row sp abs" style="left:0;top:0;width:1440px"><div class="row" style="gap:18px"><span class="logo">Sweetable</span><h2 style="font-size:22px">Kharayo Bakes</h2><span class="chip" style="height:34px;background:#f9db7a">Draft, only you can see it</span></div><div class="row" style="gap:10px"><span class="chip" data-go="editor">Plan</span><span class="chip on">3D</span><span class="btn l">Save draft</span><span class="btn">Publish</span></div></div>
+ <div class="card abs" style="right:40px;top:116px;width:400px;padding:28px 30px;border-radius:26px"><h1 style="font-size:32px">Ready to open the doors?</h1><p style="margin-top:10px">Publishing locks this layout for good. Guests can book as soon as it is live.</p>
+  <div class="col" style="gap:10px;margin:18px 0 22px"><div class="row" style="gap:12px"><canvas data-scene="px:free" style="width:24px;height:22px"></canvas><span>Ground floor has 11 tables</span></div><div class="row" style="gap:12px"><canvas data-scene="px:free" style="width:24px;height:22px"></canvas><span>Rooftop has 5 tables</span></div><div class="row" style="gap:12px"><canvas data-scene="px:free" style="width:24px;height:22px"></canvas><span>Every table has a guest range</span></div></div>
+  <span class="btn" style="width:100%;height:54px;font-size:19px">Publish and lock layout</span><span class="btn l" data-go="editor" style="width:100%;margin-top:10px">Keep editing</span></div>
+ <div class="chip abs" style="left:28px;bottom:28px">Drag to turn the room</div>
+</section>
+
+<!-- STAFF -->
+<section class="screen" id="staff" data-name="08 Staff: tonight (tablet)" style="width:1024px;height:768px;background:#eef2e2">
+ <div class="row sp abs" style="left:0;top:0;width:1024px;height:68px;padding:0 22px;background:#3b3e1f;color:#fffef8"><h2 style="font-size:24px">Tonight, Fri 1 Jan</h2><div class="row" style="gap:18px;font-weight:700"><span>7:24 PM</span><span>5 seated</span><span>3 arriving soon</span><span class="btn p" style="height:44px">Add walk-in</span></div></div>
+ <canvas class="abs" data-scene="room" data-cam="top" data-labels="staff" data-f="4.05" style="left:0;top:68px;width:684px;height:640px"></canvas>
+ <div class="row abs" style="left:20px;bottom:18px;gap:18px;font-weight:700;font-size:14px"><span class="tag" style="position:static;transform:none">Free</span><span class="tag soon" style="position:static;transform:none">Reserved soon</span><span class="tag seated" style="position:static;transform:none">Seated</span><span class="tag blocked" style="position:static;transform:none">Closed</span></div>
+ <div class="col abs" style="left:684px;top:68px;width:340px;height:700px;background:#fffef8;border-left:2px solid #5f6239;padding:20px">
+  <h2 style="font-size:24px">Arriving next</h2>
+  <div style="background:#f9db7a;border-radius:18px;padding:16px 18px;margin-top:14px"><div class="row sp"><h3 style="font-size:20px">Asha Gurung</h3><b>7:30</b></div><p>Table 5, 4 guests</p><p class="sm" style="margin-top:8px"><b>Nut allergy.</b> Birthday tonight. Third visit.</p><div class="row" style="gap:10px;margin-top:14px"><span class="btn" style="flex:1;padding:0">Seat party</span><span class="btn l" style="flex:1;padding:0">No-show</span></div></div>
+  <div style="padding:16px 4px;border-bottom:2px dashed #a3a68a"><div class="row sp"><h3 style="font-size:18px">Bikash Rai</h3><b>7:45</b></div><p>Table 1, 2 guests. Window side</p></div>
+  <div style="padding:16px 4px;border-bottom:2px dashed #a3a68a"><div class="row sp"><h3 style="font-size:18px">Maya Shrestha</h3><b>8:00</b></div><p>Table 10, 4 guests. High chair</p></div>
+  <div style="flex:1"></div><div style="background:#dfe6cc;border-radius:16px;padding:14px 16px"><b>Waitlist: 2 parties</b><p class="sm">First in line has 10 minutes to claim a free table.</p></div>
+ </div>
+</section>
+
+<!-- PHONES -->
+<section class="screen" id="m1" data-name="09 Phone: map" style="width:390px;height:844px;background:#cfe6ee">
+ <div class="abs" style="left:0;top:0;width:390px;background:#fffef8;padding:16px;border-bottom:2px solid #5f6239"><div class="row sp"><h2 style="font-size:22px">Kharayo Bakes</h2><div class="row" style="gap:6px"><span class="chip on" style="padding:0 12px">Map</span><span class="chip" data-go="m2" style="padding:0 12px">List</span></div></div><p class="muted b" style="margin-top:8px">Fri 1 Jan, 7:30 PM, 4 guests</p></div>
+ <div class="row abs" style="left:16px;top:124px;gap:8px"><span class="chip on">Ground, 6 free</span><span class="chip">Rooftop, 3 free</span></div>
+ <canvas class="abs" data-scene="room" data-cam="room" data-f="1.62" data-labels="phone" style="left:-55px;top:178px;width:500px;height:400px"></canvas>
+ <div class="row abs" style="left:0;top:590px;width:390px;justify-content:center;gap:16px;font-weight:700;font-size:14px"><span class="row" style="gap:7px"><canvas data-scene="px:star" style="width:18px;height:18px"></canvas>Your pick</span><span>White circles are free tables</span></div>
+ <div class="card abs" style="left:12px;bottom:12px;width:366px;padding:18px 18px 16px;border-radius:26px"><div class="row sp"><h2 style="font-size:26px">Table 5</h2><b>NPR 800 deposit</b></div><p>Front row, live music. 2 to 4 guests</p><div class="row" style="gap:10px;margin-top:14px"><span class="btn" data-go="m3" style="flex:1;padding:0">Sit here</span><span class="btn l" style="flex:1;padding:0">Any table</span></div></div>
+</section>
+<section class="screen" id="m2" data-name="10 Phone: list" style="width:390px;height:844px;background:#fffef8">
+ <div style="padding:16px;border-bottom:2px solid #5f6239"><div class="row sp"><h2 style="font-size:22px">Kharayo Bakes</h2><div class="row" style="gap:6px"><span class="chip" data-go="m1" style="padding:0 12px">Map</span><span class="chip on" style="padding:0 12px">List</span></div></div><p class="muted b" style="margin-top:8px">Fri 1 Jan, 7:30 PM, 4 guests</p></div>
+ <div class="row" style="gap:8px;padding:14px 16px 4px"><span class="chip on">All</span><span class="chip">Window</span><span class="chip">Stage</span><span class="chip">Terrace</span></div>
+ <div style="padding:0 16px" id="mlist"></div>
+</section>
+<section class="screen" id="m3" data-name="11 Phone: your seat" style="width:390px;height:844px;background:#cfe6ee">
+ <canvas class="abs" data-scene="room" data-seat="5" data-f="1.5" data-oy="-120" style="left:0;top:0;width:390px;height:844px"></canvas>
+ <span class="btn l abs" data-go="m1" style="left:16px;top:20px">See whole room</span>
+ <div class="card abs" style="left:12px;bottom:12px;width:366px;padding:20px 20px 18px;border-radius:26px"><div class="row sp"><h1 style="font-size:30px">Table 5</h1><canvas data-scene="px:mic" style="width:32px;height:36px"></canvas></div><p>Front row, live music. 2 to 4 guests</p><div class="row" style="gap:10px;background:#f9db7a;border-radius:12px;padding:10px 12px;margin:12px 0"><canvas data-scene="px:held" style="width:20px;height:23px"></canvas><span class="sm"><b>Yours for 2:48</b> while you decide</span></div><span class="btn" style="width:100%;height:52px">Book for NPR 800 deposit</span></div>
+</section>
+
+<script src="room.js"></script>
+<script>
+var R=SweetRoom,ST={available:'free',booked:'booked',held:'held',blocked:'blocked',small:'small'};
+tray.innerHTML=[['round','Round'],['square','Square'],['rect','Long'],['chair','Chair'],['plant','Plant'],['window','Window'],['counter','Counter'],['stage','Stage'],['washroom','Washroom'],['umbrella','Umbrella']].map(function(a){return '<div style="border:2px solid #a3a68a;border-radius:16px;background:#eef2e2;overflow:hidden;height:124px"><canvas data-scene="item:'+a[0]+'" style="width:102px;height:88px"></canvas><p class="sm b" style="text-align:center">'+a[1]+'</p></div>'}).join('');
+mlist.innerHTML=R.TABLES.filter(function(t){return t.st==='available'||t.st==='held'}).slice(0,7).map(function(t){var px={Window:'window',Stage:'mic',Terrace:'umbrella',Indoor:'cup'}[t.zone];return '<div class="row" style="gap:14px;padding:13px 0;border-bottom:2px dashed #a3a68a"><canvas data-scene="px:'+px+'" style="width:40px;height:38px;flex:none"></canvas><div style="flex:1"><p class="m" style="font-size:19px">Table '+t.id+'</p><p class="sm">'+t.zone+', '+t.min+' to '+t.max+' guests<br>'+(t.dep?'NPR '+t.dep+' deposit':'No deposit')+'</p></div>'+(t.st==='held'?'<span class="sm b row" style="gap:6px"><canvas data-scene="px:held" style="width:18px;height:20px"></canvas>On hold</span>':'<span class="btn" style="height:44px;padding:0 20px">Pick</span>')+'</div>'}).join('');
+document.querySelectorAll('canvas[data-cam],canvas[data-seat]').forEach(function(c){
+  var cam=Object.assign({},c.dataset.seat?R.seatCam(R.TABLES[c.dataset.seat-1]):R.CAMS[c.dataset.cam]);cam.oy=+(c.dataset.oy||0);cam.ox=+(c.dataset.ox||0);if(c.dataset.f)cam.f=+c.dataset.f;c._cam=cam;
+  var W=c.clientWidth,H=c.clientHeight,k=c.dataset.labels,add=function(x,y,cl,h){var d=document.createElement('div');d.className=cl;d.style.left=(c.offsetLeft+x)+'px';d.style.top=(c.offsetTop+y)+'px';d.innerHTML=h;c.after(d);return d};
+  if(k)R.TABLES.forEach(function(t){
+    if(k==='staff'){var s={1:'soon',5:'soon',10:'soon',2:'seated',3:'seated',4:'seated',7:'seated',8:'seated',11:'blocked'}[t.id]||'',p=R.proj(cam,W,H,[t.x,t.y,.8]);add(p[0],p[1],'tag '+s,t.id+(s==='soon'?', '+{1:'7:45',5:'7:30',10:'8:00'}[t.id]:s==='seated'?', seated':s==='blocked'?', closed':''));return}
+    if(k==='hero'){if(t.id===5){var z=R.proj(cam,W,H,[t.x,t.y,1.9]);add(z[0],z[1],'tag sel','<canvas data-scene="px:star" style="width:20px;height:20px"></canvas>Sit here').setAttribute('data-go','seat')}return}
+    if(k==='phone'&&t.st!=='available')return;var q=R.proj(cam,W,H,[t.x,t.y,k==='phone'?1:1.75]);
+    if(k==='phone'){var e=add(q[0],q[1],'tag'+(t.id===5?' sel':''),t.id);e.style.cssText+=';padding:0;justify-content:center;width:'+(t.id===5?40:32)+'px';return}
+    var d=add(q[0],q[1],'tag '+(t.st==='available'?'':t.st),'<canvas data-scene="px:'+ST[t.st]+'" style="width:17px;height:16px"></canvas>'+t.id);if(t.id===5)d.setAttribute('data-go','seat');
+  });
+  if(c.dataset.sel){var t=R.TABLES[c.dataset.sel-1],a=R.proj(cam,W,H,[t.x-1.35,t.y-1.35,0]),b=R.proj(cam,W,H,[t.x+1.35,t.y+1.35,0]),e=add(a[0],a[1],'abs','');e.style.cssText+=';width:'+(b[0]-a[0])+'px;height:'+(b[1]-a[1])+'px;border:3px solid #3b3e1f;border-radius:6px';[[0,0],[1,0],[0,1],[1,1]].forEach(function(h){var g=add(a[0]+(b[0]-a[0])*h[0]-8,a[1]+(b[1]-a[1])*h[1]-8,'abs','');g.style.cssText+=';width:16px;height:16px;background:#f9db7a;border:2px solid #3b3e1f;border-radius:4px'});var g=add((a[0]+b[0])/2-11,a[1]-34,'abs','');g.style.cssText+=';width:22px;height:22px;background:#f4a9be;border:2px solid #3b3e1f;border-radius:11px'}
+});
+document.fonts.ready.then(function(){R.paint(document.body);document.title='ready'});
+</script></body></html>

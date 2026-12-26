@@ -1,0 +1,120 @@
+import { ApiError, errorFromResponse } from './errors'
+import { tokens } from './tokens'
+
+const BASE_URL = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
+
+interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
+  /** A plain object is sent as JSON; FormData is used for pictures. */
+  body?: object
+  /** Send the login token. Public endpoints leave this off. */
+  auth?: boolean
+  signal?: AbortSignal
+}
+
+async function send(
+  path: string,
+  { method = 'GET', body, signal }: RequestOptions,
+  accessToken: string | null,
+): Promise<Response> {
+  if (!BASE_URL) {
+    throw new ApiError(
+      0,
+      'VITE_API_URL is missing. Copy .env.example to .env and restart.',
+    )
+  }
+  const headers = new Headers({ Accept: 'application/json' })
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
+
+  const isForm = body instanceof FormData
+  // For FormData the browser must set Content-Type itself.
+  if (body && !isForm) headers.set('Content-Type', 'application/json')
+
+  try {
+    return await fetch(`${BASE_URL}${path}`, {
+      method,
+      headers,
+      body: isForm ? body : body && JSON.stringify(body),
+      signal,
+    })
+  } catch (error) {
+    if (signal?.aborted) throw error
+    throw new ApiError(
+      0,
+      'We cannot reach Sweetable. Check your connection and try again.',
+    )
+  }
+}
+
+async function readBody(response: Response): Promise<unknown> {
+  const text = await response.text()
+  if (!text) return null
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null // For example an HTML error page.
+  }
+}
+
+let onSessionExpired: () => void = () => {}
+
+/** The login state listens here, so it can show the user as logged out. */
+export function setSessionExpiredHandler(handler: () => void) {
+  onSessionExpired = handler
+}
+
+let refreshing: Promise<string> | null = null
+
+async function refreshAccessToken(): Promise<string> {
+  const refresh = tokens.refresh()
+  if (!refresh) throw new ApiError(401, 'Please log in again.')
+
+  const response = await send(
+    '/auth/refresh/',
+    { method: 'POST', body: { refresh } },
+    null,
+  )
+  const body = await readBody(response)
+  const stillSameLogin = tokens.refresh() === refresh
+  if (response.ok && stillSameLogin) {
+    const { access } = body as { access: string }
+    tokens.saveAccess(access)
+    return access
+  }
+  // Only a real "no" ends the login. A server problem (5xx) does not.
+  if (response.status === 401 && stillSameLogin) {
+    tokens.clear()
+    onSessionExpired()
+  }
+  if (response.ok || response.status === 401) {
+    throw new ApiError(401, 'Your login has ended. Please log in again.')
+  }
+  throw errorFromResponse(response.status, body)
+}
+
+/** Requests that fail at the same time share one refresh. */
+function getFreshToken(oldToken: string | null): Promise<string> {
+  const current = tokens.access()
+  if (current && current !== oldToken) return Promise.resolve(current)
+  refreshing ??= refreshAccessToken().finally(() => {
+    refreshing = null
+  })
+  return refreshing
+}
+
+export async function request<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const token = options.auth ? tokens.access() : null
+  let response = await send(path, options, token)
+
+  if (response.status === 401 && options.auth) {
+    // The access token lasts 30 minutes. Get a new one and try once more.
+    response = await send(path, options, await getFreshToken(token))
+  }
+
+  const body = await readBody(response)
+  if (!response.ok) throw errorFromResponse(response.status, body)
+  return body as T
+}
