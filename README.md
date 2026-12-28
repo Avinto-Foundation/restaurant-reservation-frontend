@@ -29,8 +29,21 @@ answers the addresses in its `CORS_ALLOWED_ORIGINS`.
 | `npm run dev` | Start the site for development |
 | `npm run lint` | Check the code style |
 | `npm run build` | Check the types and build the site into `dist/` |
+| `npm run demo` | Build the site and serve it for a demo link |
 
 `VITE_API_URL` in `.env` is the address of the API. Never commit `.env`.
+
+## Show it with one link
+
+You need [ngrok](https://ngrok.com/download), signed in to a free account.
+
+1. Start the backend at http://127.0.0.1:8000.
+2. Run `npm run demo` and check http://localhost:4173.
+3. In a second terminal, run `ngrok http 4173` and share the `https://` link.
+4. Press Ctrl+C in both terminals when the demo is over.
+
+Visitors first see a warning page from ngrok and click **Visit Site**. Anyone with
+the link can use the site and the API until you stop ngrok. `/admin` is not shared.
 
 ## Folders
 

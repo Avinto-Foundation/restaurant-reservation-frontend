@@ -46,11 +46,19 @@ async function send(
   }
 }
 
+/** The API writes its own address in picture links. Visitors of the demo cannot open that. */
+function toDemoMedia(_key: string, value: unknown): unknown {
+  const media = 'http://127.0.0.1:8000/media/'
+  return typeof value === 'string' && value.startsWith(media)
+    ? value.replace(media, '/media/')
+    : value
+}
+
 async function readBody(response: Response): Promise<unknown> {
   const text = await response.text()
   if (!text) return null
   try {
-    return JSON.parse(text)
+    return JSON.parse(text, import.meta.env.MODE === 'demo' ? toDemoMedia : undefined)
   } catch {
     return null // For example an HTML error page.
   }
