@@ -19,6 +19,12 @@ export class ApiError extends Error {
     this.fields = fields
     this.body = body
   }
+
+  /** The backend's short name for the problem, such as "table_taken". */
+  get code(): string {
+    const code = (this.body as { code?: unknown } | null)?.code
+    return typeof code === 'string' ? code : ''
+  }
 }
 
 const DEFAULT_MESSAGES: Record<number, string> = {

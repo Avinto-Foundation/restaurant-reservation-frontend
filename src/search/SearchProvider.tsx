@@ -25,7 +25,9 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SearchState>(() => {
     const isHome = location.pathname === '/'
     const hasResults = isHome || location.pathname === '/restaurants'
-    const chosen = readSearch(new URLSearchParams(hasResults ? location.search : ''))
+    // A restaurant's page keeps the choices, so the header shows them there too.
+    const hasChoices = hasResults || location.pathname.startsWith('/restaurants/')
+    const chosen = readSearch(new URLSearchParams(hasChoices ? location.search : ''))
     const isSuggestion = isHome && !chosen.slot
     const search: Search = isSuggestion ? { ...chosen, slot: suggestion } : chosen
 

@@ -1,0 +1,123 @@
+.booking-account {
+  width: min(100% - 24px, 560px);
+  margin: 0 auto;
+  padding: 40px 0;
+}
+
+.ticket-page {
+  display: grid;
+  min-height: 100%;
+  padding: 56px 16px;
+  background: repeating-linear-gradient(90deg, var(--rose-milk) 0 60px, var(--blush) 60px 120px);
+  place-items: center;
+}
+
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  width: min(100%, 1100px);
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 36px;
+  background: var(--paper);
+}
+
+.ticket-text {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 48px 56px;
+}
+
+.ticket h1 {
+  font-size: clamp(36px, 6vw, 64px);
+}
+
+.ticket-lead {
+  max-width: 520px;
+  font-size: 20px;
+}
+
+.ticket-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 44px;
+  margin: 0;
+}
+
+.ticket-facts dt {
+  color: var(--olive);
+}
+
+.ticket-facts dd {
+  margin: 4px 0 0;
+  font-family: var(--font-title);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.ticket-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.ticket-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 20px;
+  padding: 40px 24px;
+  border-left: 4px dashed var(--ink);
+  background: var(--butter);
+  text-align: center;
+}
+
+.ticket-drawing {
+  width: 270px;
+  max-width: 100%;
+  height: 230px;
+}
+
+.ticket-reference {
+  margin: 6px 0 8px;
+  font-family: var(--font-title);
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .ticket-page {
+    padding: 20px 12px;
+  }
+
+  .ticket {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 26px;
+  }
+
+  .ticket-text {
+    gap: 18px;
+    padding: 24px 20px;
+  }
+
+  .ticket-lead {
+    font-size: 17px;
+  }
+
+  .ticket-facts {
+    gap: 12px 28px;
+  }
+
+  .ticket-stub {
+    gap: 8px;
+    padding: 20px;
+    border-top: 4px dashed var(--ink);
+    border-left: 0;
+  }
+
+  .ticket-drawing {
+    height: 170px;
+  }
+}

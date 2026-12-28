@@ -1,7 +1,9 @@
+import { Link } from 'react-router'
 import type { FoundRestaurant } from '../api/types'
 import { ShopCanvas } from '../room/ShopCanvas'
 import { formatTime } from '../search/search'
 import { Chip } from './Chip'
+import { formatPlace } from './formatPlace'
 import './RestaurantCard.css'
 
 const BACKGROUNDS = ['var(--blush)', 'var(--cream)', 'var(--mist)']
@@ -14,20 +16,13 @@ interface Props {
     Partial<Pick<FoundRestaurant, 'available_times' | 'requested_time_available'>>
   /** The time the visitor asked for, such as 19:30. */
   askedTime?: string
+  /** Address of the restaurant's page, for the whole card or one of its times. */
+  linkTo?: (time?: string) => string
   /** Position in the list. It picks the background colour. */
   index?: number
 }
 
-/** "Kupondole, Lalitpur". Some addresses already end with the city. */
-function formatPlace(address: string, city: string): string {
-  const street = address.trim()
-  // The space keeps "Newtown" from counting as an address in "Town".
-  const words = ` ${street.toLowerCase().replaceAll(',', ' ')}`
-  if (city && words.endsWith(` ${city.toLowerCase()}`)) return street
-  return [street, city].filter(Boolean).join(', ')
-}
-
-export function RestaurantCard({ restaurant, askedTime, index = 0 }: Props) {
+export function RestaurantCard({ restaurant, askedTime, linkTo, index = 0 }: Props) {
   const { name, city, address, cuisine, logo } = restaurant
   const place = formatPlace(address, city)
   // The API sends the nearest time first. People read times by the clock.
@@ -47,7 +42,7 @@ export function RestaurantCard({ restaurant, askedTime, index = 0 }: Props) {
       </div>
       <div className="restaurant-name">
         {logo && <img src={logo} alt="" width="60" height="60" />}
-        <h3>{name}</h3>
+        <h3>{linkTo ? <Link to={linkTo()}>{name}</Link> : name}</h3>
       </div>
       {place && <p className="muted">{place}</p>}
       {cuisine && <p className="muted">{cuisine}</p>}
@@ -58,7 +53,13 @@ export function RestaurantCard({ restaurant, askedTime, index = 0 }: Props) {
         <ul className="restaurant-times" aria-label="Free times">
           {times.map(({ time, starts_at }) => (
             <li key={starts_at}>
-              <Chip tone="on">{formatTime(time)}</Chip>
+              {linkTo ? (
+                <Link to={linkTo(time)} aria-label={`${name} at ${formatTime(time)}`}>
+                  <Chip tone="on">{formatTime(time)}</Chip>
+                </Link>
+              ) : (
+                <Chip tone="on">{formatTime(time)}</Chip>
+              )}
             </li>
           ))}
         </ul>

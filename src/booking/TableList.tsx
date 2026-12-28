@@ -1,0 +1,49 @@
+import { Button } from '../components/Button'
+import { PixelSticker } from '../components/PixelSticker'
+import { AREAS, depositText, STATE_STICKERS, stateName, type TableInfo } from './tables'
+import { formatSeats } from './visit'
+
+interface Props {
+  tables: TableInfo[]
+  partySize: number
+  currency: string
+  isBusy: boolean
+  onPick: (tableId: string) => void
+}
+
+/** The same tables as on the map, as a list. */
+export function TableList({ tables, partySize, currency, isBusy, onPick }: Props) {
+  if (tables.length === 0) return <p className="table-list-empty">No table fits these filters.</p>
+  return (
+    <ul className="table-list">
+      {tables.map((info) => {
+        const { table, zone, state, deposit } = info
+        const details = [zone?.name, formatSeats(table), ...table.features].filter(Boolean)
+        return (
+          <li key={table.id}>
+            <PixelSticker name={AREAS[zone?.kind ?? 'other'].sticker} size={40} />
+            <div>
+              <h3>Table {table.number}</h3>
+              <p className="small">{details.join(', ')}</p>
+              <p className="small">{depositText(deposit, currency)}</p>
+            </div>
+            {state === 'available' ? (
+              <Button
+                aria-label={`Pick table ${table.number}`}
+                busy={isBusy}
+                onClick={() => !isBusy && onPick(table.id)}
+              >
+                Pick
+              </Button>
+            ) : (
+              <span className="table-list-state">
+                {state !== 'unknown' && <PixelSticker name={STATE_STICKERS[state]} size={18} />}
+                {stateName(info, partySize)}
+              </span>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

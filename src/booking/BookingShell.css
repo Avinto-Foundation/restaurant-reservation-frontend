@@ -1,0 +1,104 @@
+.booking {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.booking-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  min-height: 76px;
+  padding: 10px 32px;
+  border-bottom: 2px solid var(--olive);
+  background: var(--paper);
+}
+
+.booking-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 22px;
+  min-width: 0;
+}
+
+.booking-header .logo {
+  font-size: 30px;
+}
+
+.booking-restaurant {
+  font-family: var(--font-title);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.booking-restaurant a {
+  text-decoration: none;
+}
+
+.booking-restaurant a:hover {
+  text-decoration: underline;
+}
+
+.booking-aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.booking .chip {
+  min-height: 44px;
+}
+
+a.booking-visit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  text-decoration: none;
+}
+
+.booking-page main {
+  background: var(--sage);
+}
+
+@media (max-width: 760px) {
+  .booking-header {
+    padding: 10px 16px;
+  }
+
+  .booking-header .logo {
+    font-size: 22px;
+  }
+
+  .booking-names {
+    gap: 2px 12px;
+  }
+
+  .booking-restaurant {
+    font-size: 20px;
+  }
+
+  /* One line of text instead of three chips, like the phone design. */
+  .booking a.booking-visit {
+    gap: 0 6px;
+  }
+
+  .booking a.booking-visit .chip {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--olive);
+  }
+
+  .booking a.booking-visit .chip:not(:nth-last-child(2))::after {
+    margin-left: -8px;
+    content: ',';
+  }
+}

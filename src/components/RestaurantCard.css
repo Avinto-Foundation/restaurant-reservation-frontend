@@ -1,5 +1,32 @@
 .restaurant-card {
+  position: relative;
   min-width: 0;
+}
+
+.restaurant-card a {
+  text-decoration: none;
+}
+
+.restaurant-card h3 a:hover {
+  text-decoration: underline;
+}
+
+/* The name's link covers the whole card. The times stay on top of it. */
+.restaurant-card h3 a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.restaurant-times a {
+  position: relative;
+  display: block;
+  border-radius: 22px;
+}
+
+.restaurant-times a:hover .chip {
+  background: var(--butter);
+  color: var(--ink);
 }
 
 .restaurant-shop {
