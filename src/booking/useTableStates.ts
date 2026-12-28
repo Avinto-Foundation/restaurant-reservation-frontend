@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { bookingsApi, type Availability } from '../api/bookings'
 import { toApiError, type ApiError } from '../api/errors'
+import { within } from './within'
 
 const REFRESH_MS = 10_000
 
@@ -35,7 +36,9 @@ export function useTableStates(slug: string, date: string, time: string, partySi
       controller = new AbortController()
       const { signal } = controller
       try {
-        const answer = await bookingsApi.availability(slug, { date, time, partySize }, signal)
+        const answer = await within(
+          bookingsApi.availability(slug, { date, time, partySize }, signal),
+        )
         if (signal.aborted) return
         const text = JSON.stringify(answer)
         // Keep the old object when nothing changed: the room is drawn less often.

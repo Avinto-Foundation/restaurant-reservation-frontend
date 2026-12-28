@@ -5,6 +5,7 @@ import type { ApiError } from '../api/errors'
 import type { Hold } from './holdStore'
 import { HoldTimer } from './HoldTimer'
 import { isTemporary } from './problems'
+import { TablePhotos } from './TablePhotos'
 import { AREAS, type TableInfo } from './tables'
 import { TryAgain } from './TryAgain'
 import { useSecondsLeft } from './useSecondsLeft'
@@ -26,7 +27,7 @@ export function SeatCard({ hold, info, isBusy, error, onHoldAgain, onSeeRoom }: 
   const titleRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => titleRef.current?.focus({ preventScroll: true }), [hold.reference])
 
-  const { features = [], photos = [] } = info?.table ?? {}
+  const { features = [] } = info?.table ?? {}
   const withDeposit = hasDeposit(hold.deposit)
   const deposit = formatMoney(hold.deposit, hold.currency)
 
@@ -57,20 +58,7 @@ export function SeatCard({ hold, info, isBusy, error, onHoldAgain, onSeeRoom }: 
           <dd>{withDeposit ? deposit : 'None'}</dd>
         </div>
       </dl>
-      {photos.length > 0 && (
-        <ul className="seat-photos" aria-label={`Photos of table ${hold.tableNumber}`}>
-          {photos.map((photo, i) => (
-            <li key={photo.id}>
-              <a href={photo.image} target="_blank" rel="noreferrer">
-                <img
-                  src={photo.image}
-                  alt={`Table ${hold.tableNumber}, photo ${i + 1} (opens in a new tab)`}
-                />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+      {info && <TablePhotos table={info.table} />}
       {seconds > 0 ? (
         <>
           <HoldTimer hold={hold} />
@@ -93,9 +81,12 @@ export function SeatCard({ hold, info, isBusy, error, onHoldAgain, onSeeRoom }: 
           {error && isTemporary(error) ? (
             <TryAgain error={error} onRetry={onHoldAgain} busy={isBusy} />
           ) : (
-            <Button size="large" busy={isBusy} onClick={onHoldAgain}>
-              Hold table {hold.tableNumber} again
-            </Button>
+            <>
+              {error && <p role="alert">{Object.values(error.fields)[0] ?? error.message}</p>}
+              <Button size="large" busy={isBusy} onClick={onHoldAgain}>
+                {isBusy ? 'Holding…' : `Hold table ${hold.tableNumber} again`}
+              </Button>
+            </>
           )}
           <Button variant="light" onClick={onSeeRoom}>
             Choose another table

@@ -7,12 +7,13 @@ interface Props {
   tables: TableInfo[]
   partySize: number
   currency: string
-  isBusy: boolean
+  /** The table id or "any" that we are asking for right now. */
+  picking: string | null
   onPick: (tableId: string) => void
 }
 
 /** The same tables as on the map, as a list. */
-export function TableList({ tables, partySize, currency, isBusy, onPick }: Props) {
+export function TableList({ tables, partySize, currency, picking, onPick }: Props) {
   if (tables.length === 0) return <p className="table-list-empty">No table fits these filters.</p>
   return (
     <ul className="table-list">
@@ -27,13 +28,13 @@ export function TableList({ tables, partySize, currency, isBusy, onPick }: Props
               <p className="small">{details.join(', ')}</p>
               <p className="small">{depositText(deposit, currency)}</p>
             </div>
-            {state === 'available' ? (
+            {state === 'available' || table.id === picking ? (
               <Button
                 aria-label={`Pick table ${table.number}`}
-                busy={isBusy}
-                onClick={() => !isBusy && onPick(table.id)}
+                busy={picking !== null}
+                onClick={() => onPick(table.id)}
               >
-                Pick
+                {table.id === picking ? 'Holding…' : 'Pick'}
               </Button>
             ) : (
               <span className="table-list-state">

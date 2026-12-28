@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { toApiError, type ApiError } from '../api/errors'
 import { Button } from '../components/Button'
 import { PixelSticker } from '../components/PixelSticker'
-import { extendHold, markExpired, type Hold } from './holdStore'
+import { extendHold, isLost, markExpired, type Hold } from './holdStore'
 import { isTemporary } from './problems'
 import { TryAgain } from './TryAgain'
 import { formatSeconds, useSecondsLeft } from './useSecondsLeft'
@@ -58,7 +58,7 @@ export function HoldTimer({ hold }: { hold: Hold }) {
       setWasExtended(true)
     } catch (caught) {
       const problem = toApiError(caught)
-      if (problem.code === 'hold_expired' || problem.status === 404) markExpired(hold)
+      if (isLost(problem)) markExpired(hold)
       else setError(problem)
     } finally {
       setBusy(false)

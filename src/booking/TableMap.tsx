@@ -47,6 +47,8 @@ interface Props {
   /** Pixels that panels cover, in the whole room and at the seat. */
   roomInsets: Insets
   seatInsets: Insets
+  /** Phones: the table whose card is open. */
+  chosenId: string | null
   /** While a table is being held, no other one can be picked. */
   isBusy: boolean
   onPick: (tableId: string) => void
@@ -58,7 +60,7 @@ interface Props {
  * keyboard and a screen reader.
  */
 export function TableMap({
-  floor, tables, partySize, currency, is3D, seat, roomInsets, seatInsets, isBusy, onPick,
+  floor, tables, partySize, currency, is3D, seat, roomInsets, seatInsets, chosenId, isBusy, onPick,
 }: Props) {
   const boxRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
@@ -256,9 +258,12 @@ export function TableMap({
             0.8 + 0.85 * ease(toRoom),
           ]
           const label = spokenTable(info, partySize, currency)
+          const isChosen = table.id === chosenId
           const look = (
             <>
-              {state !== 'unknown' && <PixelSticker name={STATE_STICKERS[state]} size={17} />}
+              {state !== 'unknown' && (
+                <PixelSticker name={STATE_STICKERS[isChosen ? 'selected' : state]} size={17} />
+              )}
               {table.number}
             </>
           )
@@ -269,8 +274,9 @@ export function TableMap({
             content: canPick ? (
               <button
                 type="button"
-                className="table-tag"
+                className={`table-tag ${isChosen ? 'table-tag-selected' : ''}`}
                 aria-label={label}
+                aria-pressed={chosenId === null ? undefined : isChosen}
                 aria-disabled={isBusy || undefined}
                 onClick={() => !isBusy && onPick(table.id)}
                 onFocus={() => showTable(at)}

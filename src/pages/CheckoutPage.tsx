@@ -10,6 +10,7 @@ import {
   duringCheckout,
   holdBecameBooking,
   holdTable,
+  isLost,
   markExpired,
   releaseIfLeft,
   useHold,
@@ -24,6 +25,7 @@ import { UnfinishedBooking } from '../booking/UnfinishedBooking'
 import { useSecondsLeft } from '../booking/useSecondsLeft'
 import {
   bookingPath,
+  checkoutPath,
   formatMoney,
   hasDeposit,
   restaurantPath,
@@ -66,7 +68,8 @@ function TimeIsOver({ hold }: { hold: Hold }) {
     setBusy(true)
     setError(null)
     try {
-      await holdTable(hold.slug, { ...hold.visit, time }, hold.tableId)
+      const isWanted = () => window.location.pathname === checkoutPath(hold.slug)
+      await holdTable(hold.slug, { ...hold.visit, time }, hold.tableId, isWanted)
     } catch (caught) {
       setError(toApiError(caught))
     } finally {
@@ -89,7 +92,7 @@ function TimeIsOver({ hold }: { hold: Hold }) {
         <>
           {error && <FormAlert tone="error">{error.message}</FormAlert>}
           <Button size="large" busy={busy} onClick={holdAgain}>
-            Hold table {hold.tableNumber} again
+            {busy ? 'Holding…' : `Hold table ${hold.tableNumber} again`}
           </Button>
         </>
       )}
@@ -137,7 +140,7 @@ function DetailsForm({ hold, user, onBooked }: {
       holdBecameBooking(hold)
     } catch (caught) {
       const problem = toApiError(caught)
-      if (problem.code === 'hold_expired' || problem.status === 404) markExpired(hold)
+      if (isLost(problem)) markExpired(hold)
       setError(problem)
       setBusy(false)
       releaseIfLeft() // The guest may have left while we were waiting.

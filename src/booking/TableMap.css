@@ -67,6 +67,7 @@ button.table-tag[aria-disabled='true'] {
   background: var(--sky);
 }
 
+.table-tag.table-tag-selected[aria-pressed],
 .table-tag-selected {
   min-height: 42px;
   border-radius: 21px;

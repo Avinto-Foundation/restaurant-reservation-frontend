@@ -86,7 +86,7 @@
   cursor: pointer;
 }
 
-.tables [aria-pressed='true'],
+.tables button[aria-pressed='true']:not(.table-tag),
 .segments [aria-pressed='true'] {
   border-color: var(--ink);
   background: var(--ink);
@@ -282,6 +282,56 @@
   aspect-ratio: 1;
   border-radius: 12px;
   object-fit: cover;
+}
+
+/* Phones: the card of a table that is not held yet. */
+.table-preview {
+  position: sticky;
+  z-index: 3;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px;
+  padding: 14px 18px 18px;
+  border-radius: 20px;
+}
+
+.table-preview .seat-title {
+  gap: 12px;
+}
+
+.table-preview h2 {
+  flex: 1;
+  font-size: 24px;
+}
+
+.table-preview-close {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
+  background: none;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.table-preview-place {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-preview .seat-photos {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.table-preview-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
 }
 
 .seat-hint {

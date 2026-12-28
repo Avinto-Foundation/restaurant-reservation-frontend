@@ -7,7 +7,8 @@ import { releaseIfLeft } from './holdStore'
  * page that is not about it. A refresh stays on the same page, so it is kept.
  */
 export function HoldKeeper() {
-  const { pathname, search } = useLocation()
-  useEffect(() => releaseIfLeft(pathname + search), [pathname, search])
+  // A new object for every step, also when a step ends at the same address.
+  const location = useLocation()
+  useEffect(() => releaseIfLeft(), [location])
   return <Outlet />
 }

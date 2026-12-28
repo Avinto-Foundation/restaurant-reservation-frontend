@@ -90,6 +90,10 @@ objects turn around their centre.
 - Choosing a table holds it for 3 minutes, and once for 3 more. The hold is kept
   in `sessionStorage` (`holdStore.ts`), so a refresh keeps it. Leaving the seat
   and details pages releases it (`HoldKeeper.tsx`).
+- On phones a tap on a table only opens its card. "Sit here" makes the hold.
+- `holdTable` asks for one hold at a time. When the guest has left before the
+  answer arrives, the table is given back. After 15 seconds without an answer
+  there is a message. So a guest sees a hold or a message, never nothing.
 - After checkout it is a booking, not a hold, and it is never released from here.
   `/bookings/:reference` always asks the server, also after the payment page.
 - `useTableStates.ts` is the only place that loads the table states, every

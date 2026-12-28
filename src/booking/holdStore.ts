@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { bookingsApi, type HoldInput, type NewHold } from '../api/bookings'
+import type { ApiError } from '../api/errors'
 import { seatPath, checkoutPath, type Visit } from './visit'
+import { within } from './within'
 
 /**
  * The table that is held for this guest. It is kept in sessionStorage, so it
@@ -93,13 +95,56 @@ function toHold(answer: NewHold, slug: string, visit: Visit): Hold {
   }
 }
 
-/** Hold a table, or "any". If this fails, an older hold stays. */
-export async function holdTable(
+/**
+ * A hold that we gave back, until the server has said that this is done. A new
+ * hold sends its token too. Then the server frees the old table first, whatever
+ * request arrives first, and the guest does not lose against their own old hold.
+ */
+let leaving: { slug: string; token: string } | null = null
+
+async function giveBack(slug: string, reference: string, token: string) {
+  const mine = { slug, token }
+  leaving = mine
+  try {
+    await bookingsApi.release(reference, token)
+    if (leaving === mine) leaving = null
+  } catch {
+    // Not a problem for the guest: the hold ends by itself after some minutes,
+    // or with their next hold, which sends this token again.
+  }
+}
+
+/** The guest is on the way from choosing a table to its page. */
+let opening: string | null = null
+
+/** Holds are asked one after the other, so that the last choice wins. */
+let lastTurn: Promise<unknown> = Promise.resolve()
+
+/**
+ * Hold a table, or "any". If this fails, an older hold stays.
+ *
+ * `isWanted` is asked again when the answer arrives. If the guest has left
+ * meanwhile, the table is given back at once and the result is null. There is
+ * never a hold that the guest cannot see.
+ */
+export function holdTable(
   slug: string,
   visit: Visit & { time: string },
   table: string,
-): Promise<Hold> {
-  const old = getHold()
+  isWanted: () => boolean,
+): Promise<Hold | null> {
+  const turn = lastTurn.then(() => (isWanted() ? askForHold(slug, visit, table, isWanted) : null))
+  lastTurn = turn.catch(() => {})
+  return turn
+}
+
+async function askForHold(
+  slug: string,
+  visit: Visit & { time: string },
+  table: string,
+  isWanted: () => boolean,
+): Promise<Hold | null> {
+  const old = getHold() ?? leaving
   const input: HoldInput = {
     table,
     date: visit.date,
@@ -107,12 +152,36 @@ export async function holdTable(
     party_size: visit.partySize,
   }
   if (old?.slug === slug) input.hold_token = old.token
-  const answer = await bookingsApi.hold(slug, input)
+  const request = bookingsApi.hold(slug, input)
+  let answer: NewHold
+  try {
+    answer = await within(request)
+  } catch (error) {
+    // After a timeout the answer may still come. Nobody waits for it any more.
+    // (After a real problem this does nothing: the request has failed too.)
+    request.then((late) => giveBack(slug, late.reference, late.hold_token)).catch(() => {})
+    throw error
+  }
+  leaving = null // The server has released it together with the new hold.
+  if (!isWanted()) {
+    void giveBack(slug, answer.reference, answer.hold_token)
+    return null
+  }
   if (answer.hold_expires_at) compareClocks(answer.hold_expires_at)
   const hold = toHold(answer, slug, visit)
+  opening = hold.reference
   setHold(hold)
+  // The page changes in the same moment. After that, the usual rule counts.
+  window.setTimeout(() => {
+    opening = null
+    releaseIfLeft()
+  }, 0)
   return hold
 }
+
+/** The server says that this hold is not ours any more. */
+export const isLost = ({ status, code }: ApiError) =>
+  status === 404 || code === 'hold_expired' || code === 'not_held'
 
 export async function extendHold(hold: Hold) {
   const answer = await bookingsApi.extend(hold.reference, hold.token)
@@ -132,14 +201,10 @@ export function holdBecameBooking(hold: Hold) {
 }
 
 /** Give the table back, so that somebody else can take it. */
-export async function releaseHold(hold: Hold) {
+function releaseHold(hold: Hold) {
   if (getHold()?.reference === hold.reference) setHold(null)
   if (Date.parse(hold.expiresAt) <= serverNow()) return
-  try {
-    await bookingsApi.release(hold.reference, hold.token)
-  } catch {
-    // Not a problem for the guest: the hold ends by itself after some minutes.
-  }
+  void giveBack(hold.slug, hold.reference, hold.token)
 }
 
 // While the checkout is on its way we do not know yet if this is still a hold.
@@ -148,11 +213,23 @@ let isCheckingOut = false
 const isHoldPage = (hold: Hold, path: string) =>
   path === checkoutPath(hold.slug) || path === seatPath(hold.slug, hold.visit)
 
-/** Release the hold when the page is not about the held table any more. */
-export function releaseIfLeft(path = window.location.pathname + window.location.search) {
+/**
+ * Release the hold when the page is not about the held table any more. It looks
+ * at the real address: React can still be busy with an older one.
+ */
+export function releaseIfLeft() {
   const hold = getHold()
-  if (hold && !isCheckingOut && !isHoldPage(hold, path)) void releaseHold(hold)
+  if (!hold || isCheckingOut || hold.reference === opening) return
+  if (!isHoldPage(hold, window.location.pathname + window.location.search)) releaseHold(hold)
 }
+
+// The browser can bring back an old page exactly as it was left. The hold may
+// be another one now, so look at it again.
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted) return
+  listeners.forEach((listener) => listener())
+  releaseIfLeft()
+})
 
 /** Send the checkout. Leaving the page meanwhile cannot release the table. */
 export async function duringCheckout<T>(send: () => Promise<T>): Promise<T> {
