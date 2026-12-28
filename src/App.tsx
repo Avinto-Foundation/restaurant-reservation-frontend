@@ -9,6 +9,7 @@ import { LayoutEditorPage } from './pages/LayoutEditorPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { RestaurantSetupPage } from './pages/RestaurantSetupPage'
+import { RestaurantsPage } from './pages/RestaurantsPage'
 
 const router = createBrowserRouter([
   {
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: '/', element: <HomePage /> },
+      { path: '/restaurants', element: <RestaurantsPage /> },
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
       {

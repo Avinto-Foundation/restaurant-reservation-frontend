@@ -1,5 +1,6 @@
-import type { Restaurant } from '../api/types'
+import type { FoundRestaurant } from '../api/types'
 import { ShopCanvas } from '../room/ShopCanvas'
+import { formatTime } from '../search/search'
 import { Chip } from './Chip'
 import './RestaurantCard.css'
 
@@ -7,23 +8,32 @@ const BACKGROUNDS = ['var(--blush)', 'var(--cream)', 'var(--mist)']
 
 interface Props {
   restaurant: Pick<
-    Restaurant,
-    'name' | 'description' | 'logo' | 'primary_color' | 'secondary_color'
+    FoundRestaurant,
+    'name' | 'city' | 'address' | 'cuisine' | 'logo' | 'primary_color' | 'secondary_color'
   > &
-    Partial<Pick<Restaurant, 'booking_minutes' | 'default_deposit'>>
+    Partial<Pick<FoundRestaurant, 'available_times' | 'requested_time_available'>>
+  /** The time the visitor asked for, such as 19:30. */
+  askedTime?: string
   /** Position in the list. It picks the background colour. */
   index?: number
 }
 
-function formatMinutes(minutes: number) {
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-  return [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(' ')
+/** "Kupondole, Lalitpur". Some addresses already end with the city. */
+function formatPlace(address: string, city: string): string {
+  const street = address.trim()
+  // The space keeps "Newtown" from counting as an address in "Town".
+  const words = ` ${street.toLowerCase().replaceAll(',', ' ')}`
+  if (city && words.endsWith(` ${city.toLowerCase()}`)) return street
+  return [street, city].filter(Boolean).join(', ')
 }
 
-export function RestaurantCard({ restaurant, index = 0 }: Props) {
-  const { name, description, logo, booking_minutes, default_deposit } = restaurant
-  const deposit = Number(default_deposit ?? 0)
+export function RestaurantCard({ restaurant, askedTime, index = 0 }: Props) {
+  const { name, city, address, cuisine, logo } = restaurant
+  const place = formatPlace(address, city)
+  // The API sends the nearest time first. People read times by the clock.
+  const times = [...(restaurant.available_times ?? [])].sort(
+    (a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at),
+  )
   return (
     <article className="restaurant-card">
       <div
@@ -36,15 +46,22 @@ export function RestaurantCard({ restaurant, index = 0 }: Props) {
         />
       </div>
       <div className="restaurant-name">
-        {logo && <img src={logo} alt="" width="52" height="52" />}
+        {logo && <img src={logo} alt="" width="60" height="60" />}
         <h3>{name}</h3>
       </div>
-      {description && <p className="restaurant-about muted">{description}</p>}
-      {booking_minutes !== undefined && (
-        <div className="restaurant-chips">
-          <Chip>{formatMinutes(booking_minutes)} per booking</Chip>
-          {deposit > 0 && <Chip tone="butter">NPR {deposit} deposit</Chip>}
-        </div>
+      {place && <p className="muted">{place}</p>}
+      {cuisine && <p className="muted">{cuisine}</p>}
+      {askedTime && restaurant.requested_time_available === false && (
+        <p className="restaurant-not-free">{formatTime(askedTime)} is not available</p>
+      )}
+      {times.length > 0 && (
+        <ul className="restaurant-times" aria-label="Free times">
+          {times.map(({ time, starts_at }) => (
+            <li key={starts_at}>
+              <Chip tone="on">{formatTime(time)}</Chip>
+            </li>
+          ))}
+        </ul>
       )}
     </article>
   )

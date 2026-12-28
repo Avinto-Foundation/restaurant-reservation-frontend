@@ -22,23 +22,50 @@
 
 .restaurant-name img {
   flex: none;
+  /* Space for the round corners, so they do not cut off the logo. */
+  padding: 6px;
   border: 2px solid var(--olive);
   border-radius: 12px;
   background: #fff;
   object-fit: contain;
 }
 
-.restaurant-about {
-  display: -webkit-box;
-  overflow: hidden;
+.restaurant-card p {
   margin-top: 4px;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
 }
 
-.restaurant-chips {
+.restaurant-card .restaurant-not-free {
+  margin-top: 10px;
+  font-weight: 700;
+}
+
+.restaurant-times {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.restaurant-times .chip {
+  min-height: 44px;
+  padding-inline: 16px;
+}
+
+/* Grey boxes in the shape of a card, while the real ones are loading. */
+.restaurant-waiting > div {
+  aspect-ratio: 413 / 270;
+  border-radius: 24px;
+  background: var(--sage);
+}
+
+.restaurant-waiting::after {
+  display: block;
+  width: 60%;
+  height: 24px;
+  margin: 18px 0 64px;
+  border-radius: 12px;
+  background: var(--sage);
+  content: '';
 }

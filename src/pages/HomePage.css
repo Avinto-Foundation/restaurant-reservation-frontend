@@ -53,30 +53,24 @@
   font-size: clamp(30px, 4vw, 38px);
 }
 
-.restaurant-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 32px 28px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-message {
+.home-section-title {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  text-align: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 22px;
 }
 
-.home-message h3 {
-  font-size: 24px;
+.home-section .home-section-title h2 {
+  margin: 0;
 }
 
-.home-more {
-  margin-top: 28px;
-  text-align: center;
+.home-note {
+  margin-bottom: 22px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--cream);
 }
 
 .home-steps {
@@ -157,5 +151,18 @@
 
   .home-hero-text {
     padding: 36px var(--page-gap) 0;
+  }
+}
+
+/* Keeps "See all" next to the title on a small phone. */
+@media (max-width: 640px) {
+  .home-section .home-section-title h2 {
+    font-size: 22px;
+  }
+
+  .home-section-title .button {
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 16px;
   }
 }

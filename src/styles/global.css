@@ -35,6 +35,7 @@ a {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
   color: inherit;
@@ -47,8 +48,9 @@ textarea {
   box-shadow: 0 0 0 7px var(--butter);
 }
 
-/* The page itself gets focus after navigation, but it is not a control. */
-main:focus {
+/* These get focus after navigation or a search, but they are not controls. */
+main:focus,
+[tabindex='-1']:focus {
   outline: none;
   box-shadow: none;
 }

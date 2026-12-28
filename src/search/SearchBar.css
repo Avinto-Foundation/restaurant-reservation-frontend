@@ -1,0 +1,149 @@
+.search-bar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px 20px;
+  min-width: 0;
+}
+
+.search-chip {
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 16px;
+  border: 2px solid var(--olive);
+  border-radius: 22px;
+  background: var(--paper);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+select.search-chip {
+  max-width: 200px;
+  text-overflow: ellipsis;
+  appearance: none;
+  /* As wide as the chosen text, not as the longest one. */
+  field-sizing: content;
+}
+
+.search-chip:hover {
+  background: #f1f5e4;
+}
+
+.search-text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-text input {
+  width: 100%;
+  height: 52px;
+  padding: 0 56px 0 16px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  text-overflow: ellipsis;
+}
+
+.search-text input::placeholder {
+  color: var(--olive);
+  opacity: 1;
+}
+
+.search-text button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--olive);
+  cursor: pointer;
+  place-items: center;
+}
+
+.search-text button:hover {
+  background: var(--sage);
+}
+
+.search-slot {
+  display: flex;
+  gap: 12px 20px;
+}
+
+.search-toggle {
+  display: none;
+}
+
+.slot-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1240px) {
+  .search-bar,
+  .search-slot {
+    gap: 12px;
+  }
+}
+
+/* Phones: the text box and one button that opens the other boxes. */
+@media (max-width: 640px) {
+  .search-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .search-text {
+    flex-basis: 100%;
+  }
+
+  .search-toggle {
+    display: flex;
+    order: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .search-toggle > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .search-toggle-hint {
+    text-decoration: underline;
+  }
+
+  .search-city,
+  .search-slot {
+    display: none;
+    order: 2;
+  }
+
+  .search-bar-open .search-city {
+    display: block;
+    width: 100%;
+    max-width: none;
+  }
+
+  .search-bar-open .search-slot {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .search-slot > .search-chip {
+    flex: 1 1 auto;
+  }
+}

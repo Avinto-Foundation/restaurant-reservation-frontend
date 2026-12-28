@@ -1,0 +1,21 @@
+.results-page {
+  width: 100%;
+  max-width: calc(var(--page-width) + 2 * var(--page-gap));
+  margin: 0 auto;
+  padding: 40px var(--page-gap) 56px;
+}
+
+.results-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  /* The height of the button, so the page does not jump when it comes. */
+  min-height: 48px;
+  margin-bottom: 22px;
+}
+
+.results-title h1 {
+  font-size: clamp(30px, 4vw, 38px);
+}
