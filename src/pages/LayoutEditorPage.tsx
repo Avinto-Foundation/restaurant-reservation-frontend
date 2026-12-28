@@ -29,7 +29,7 @@ import {
   piecesOf,
   type Layout,
 } from '../editor/layout'
-import { wantsLessMotion, type Pop } from '../editor/motion'
+import type { Pop } from '../editor/motion'
 import { PublishCard } from '../editor/PublishCard'
 import { commandOf } from '../editor/shortcuts'
 import {
@@ -42,6 +42,7 @@ import {
 } from '../editor/state'
 import { LeftPanel } from '../editor/Tray'
 import { useLayoutEditor, type LayoutEditor } from '../editor/useLayoutEditor'
+import { wantsLessMotion } from '../room/motion'
 import './LayoutEditorPage.css'
 
 const WIDE = window.matchMedia('(min-width: 1280px)')

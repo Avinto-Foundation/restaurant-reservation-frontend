@@ -1,4 +1,5 @@
 import { useState, type RefObject } from 'react'
+import { restaurantPath } from '../booking/visit'
 import { resultsPath } from '../search/search'
 import { useSearch } from '../search/searchContext'
 import type { RestaurantResults } from '../search/useRestaurants'
@@ -67,7 +68,17 @@ export function RestaurantList({ results, limit, titleRef }: Props) {
               tabIndex={i === firstNew ? -1 : undefined}
               ref={i === firstNew ? focus : undefined}
             >
-              <RestaurantCard restaurant={restaurant} askedTime={askedTime} index={i} />
+              <RestaurantCard
+                restaurant={restaurant}
+                askedTime={askedTime}
+                linkTo={(time) =>
+                  restaurantPath(
+                    restaurant.slug,
+                    search.slot ? { ...search.slot, time: time ?? search.slot.time } : undefined,
+                  )
+                }
+                index={i}
+              />
             </li>
           ))}
         </ul>

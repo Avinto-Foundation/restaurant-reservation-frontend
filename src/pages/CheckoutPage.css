@@ -1,0 +1,173 @@
+.checkout-cloth {
+  height: 112px;
+}
+
+.checkout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 740px) minmax(0, 420px);
+  align-items: start;
+  justify-content: center;
+  gap: 24px 40px;
+  margin-top: -48px;
+  padding: 0 16px 56px;
+}
+
+.checkout h2 {
+  font-size: 24px;
+}
+
+.checkout-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.checkout-side .note {
+  border: 2px solid var(--olive);
+  border-radius: 20px;
+}
+
+.checkout-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 18px 20px;
+}
+
+.checkout-deposit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #f1f5e4;
+}
+
+.checkout-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.checkout-buttons .button-solid {
+  flex: 1 1 240px;
+}
+
+.summary {
+  overflow: hidden;
+  border: 2px solid var(--olive);
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+.summary-room {
+  height: 236px;
+  background: var(--daylight);
+}
+
+.summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 26px 24px;
+}
+
+.summary-money {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--line);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* ---------- Paying ---------- */
+
+.pay-facts dd {
+  font-size: 18px;
+}
+
+.pay-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pay-ways legend {
+  margin-bottom: 10px;
+  font-family: var(--font-title);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.pay-ways label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.pay-ways label:has(:checked) {
+  border-color: var(--olive);
+  background: #f1f5e4;
+}
+
+.pay-ways label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.pay-ways input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--olive);
+}
+
+.pay-ways strong {
+  display: block;
+  font-size: 18px;
+}
+
+@media (max-width: 900px) {
+  .checkout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The time left comes first. It is what matters most. */
+  .checkout-side {
+    order: -1;
+  }
+
+  .checkout-side .summary-room {
+    height: 130px;
+  }
+
+  .checkout-side .summary-text {
+    padding: 14px 18px 16px;
+  }
+}
+
+.payment-result {
+  position: relative;
+  width: min(100% - 24px, 560px);
+  margin: -48px auto 0;
+  padding-bottom: 56px;
+}
+
+.payment-news {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}

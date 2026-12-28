@@ -1,6 +1,6 @@
 import { request } from './client'
 import { ApiError } from './errors'
-import type { FoundRestaurant, ManagedRestaurant, Page } from './types'
+import type { FloorLayout, FoundRestaurant, ManagedRestaurant, Page, Restaurant } from './types'
 
 export interface RestaurantInput {
   name: string
@@ -34,6 +34,13 @@ export const restaurantsApi = {
       `/restaurants/?${query ? `${query}&` : ''}page=${page}`,
       { signal },
     ),
+
+  get: (slug: string, signal?: AbortSignal) =>
+    request<Restaurant>(`/restaurants/${encodeURIComponent(slug)}/`, { signal }),
+
+  /** The published floors. 404 until the manager has published them. */
+  floors: (slug: string, signal?: AbortSignal) =>
+    request<FloorLayout[]>(`/restaurants/${encodeURIComponent(slug)}/floors/`, { signal }),
 
   cities: (signal?: AbortSignal) => request<string[]>('/cities/', { signal }),
 

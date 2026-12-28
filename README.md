@@ -5,7 +5,9 @@ Guests find a restaurant and pick their exact table in a small 3D room. Managers
 set up their restaurant.
 
 > Built so far: design system, 3D room, home page, register, login,
-> restaurant setup and the layout editor. The booking pages are not built yet.
+> restaurant setup and the layout editor. Guests can choose a table,
+> book it and pay a deposit. Changing or cancelling a booking and the staff
+> screen are not built yet.
 
 **Stack:** React, TypeScript, Vite, React Router, plain Canvas 2D
 
@@ -52,6 +54,7 @@ the link can use the site and the API until you stop ngrok. `/admin` is not shar
 | `design/` | The original designs, for reference only |
 | `src/api/` | API types, the API client and one file per topic |
 | `src/auth/` | Who is logged in, and pages for one role only |
+| `src/booking/` | Holds, table states, the table map and list, payments |
 | `src/components/` | Design system: Button, Chip, Field, Card, Gingham, PixelSticker |
 | `src/editor/` | The layout editor. The rules are plain TypeScript, separate from React |
 | `src/pages/` | One file per page |
@@ -81,6 +84,22 @@ objects turn around their centre.
   version, the server answers 409 and the editor asks what to do.
 - `geometry.ts` uses the same rules as the server for "inside the floor" and for
   the area of a table. The server always has the last word.
+
+## How booking works
+
+- Choosing a table holds it for 3 minutes, and once for 3 more. The hold is kept
+  in `sessionStorage` (`holdStore.ts`), so a refresh keeps it. Leaving the seat
+  and details pages releases it (`HoldKeeper.tsx`).
+- On phones a tap on a table only opens its card. "Sit here" makes the hold.
+- `holdTable` asks for one hold at a time. When the guest has left before the
+  answer arrives, the table is given back. After 15 seconds without an answer
+  there is a message. So a guest sees a hold or a message, never nothing.
+- After checkout it is a booking, not a hold, and it is never released from here.
+  `/bookings/:reference` always asks the server, also after the payment page.
+- `useTableStates.ts` is the only place that loads the table states, every
+  10 seconds. After an error it shows no table as free. Live updates can replace
+  the refreshing there.
+- Times are shown on the restaurant's clock.
 
 ## How login works
 

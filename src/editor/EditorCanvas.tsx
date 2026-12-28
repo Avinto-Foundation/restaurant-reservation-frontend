@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { mixOrbits, orbitCamera } from '../room/camera'
 import { drawScene } from '../room/draw'
+import { ease, useAnimatedNumber } from '../room/motion'
 import { buildRoom } from '../room/scene'
 import {
   angleTo,
@@ -23,7 +24,7 @@ import {
   withZones,
   type Layout,
 } from './layout'
-import { ease, scaleScene, useAnimatedNumber, usePop, type Pop } from './motion'
+import { scaleScene, usePop, type Pop } from './motion'
 import {
   drawGrid,
   drawHandles,

@@ -49,6 +49,8 @@ export interface Restaurant {
   secondary_color: string
   timezone: string
   booking_minutes: number
+  /** Of the deposits. */
+  currency: string
   /** Money arrives as text, such as "500.00", so no digits are lost. */
   default_deposit: string
   images: RestaurantImage[]

@@ -1,5 +1,5 @@
-import { createProjector, orbitCamera, type Orbit, type Vec3 } from '../room/camera'
-import { WALL_HEIGHT } from '../room/scene'
+import type { Orbit } from '../room/camera'
+import { fitOrbit, roomSize } from '../room/fit'
 import type { Point, Size } from './geometry'
 
 /** What part of the plan we see: a zoom and the floor point in the middle. */
@@ -50,8 +50,6 @@ export function zoomAt(
   }
 }
 
-
-const roomSize = (floor: Size) => Math.max(floor.width / 14, floor.height / 13)
 /** The room camera multiplies its zoom by this. */
 const zoomUnit = (canvas: Size) => Math.min(canvas.height, canvas.width / 1.4) || 1
 
@@ -98,38 +96,11 @@ export const zoomTurn = (turn: Turn, factor: number): Turn => ({
  * in the first view. `covered`: pixels on the right that are under a card.
  */
 export function roomOrbit(turn: Turn, floor: Size, covered: number, canvas: Size): Orbit {
-  const { width: w, height: h } = floor
-  const orbit: Orbit = {
-    target: [w / 2, h / 2, 0],
-    ...START_TURN,
-    distance: 23.9 * roomSize(floor),
-    offsetX: 0,
-    offsetY: 0,
-  }
-  // Where do the corners of the floor and the tops of the walls land?
-  const { toView, toScreen } = createProjector(orbitCamera(orbit), canvas.width, canvas.height)
-  const corners: Vec3[] = [
-    [0, 0, WALL_HEIGHT], [w, 0, WALL_HEIGHT], [0, h, WALL_HEIGHT],
-    [0, h, 0], [w, 0, 0], [w, h, 0],
-  ]
-  const spots = corners.map((corner) => toScreen(toView(corner)))
-  const xs = spots.map(([x]) => x)
-  const ys = spots.map(([, y]) => y)
-  const [left, right] = [Math.min(...xs), Math.max(...xs)]
-  const [top, bottom] = [Math.min(...ys), Math.max(...ys)]
-  const zoom = Math.max(
-    0.1,
-    Math.min(
-      (canvas.width - covered - 60) / (right - left || 1),
-      (canvas.height - 150) / (bottom - top || 1),
-    ),
-  )
-  return {
-    ...orbit,
-    yaw: turn.yaw,
-    pitch: turn.pitch,
-    zoom: zoom * turn.zoom,
-    offsetX: (canvas.width / 2 - (left + right) / 2) * zoom - covered / 2,
-    offsetY: (canvas.height / 2 - (top + bottom) / 2) * zoom - 8,
-  }
+  const fit = fitOrbit({ ...START_TURN, distance: 23.9 }, floor, canvas, {
+    top: 67,
+    right: 30 + covered,
+    bottom: 83,
+    left: 30,
+  })
+  return { ...fit, yaw: turn.yaw, pitch: turn.pitch, zoom: fit.zoom * turn.zoom }
 }

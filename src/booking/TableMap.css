@@ -1,0 +1,101 @@
+.table-map {
+  position: absolute;
+  inset: 0;
+  background: var(--daylight);
+}
+
+.table-map-room {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.table-map-room:active {
+  cursor: grabbing;
+}
+
+/* "hidden" would still let the browser scroll to a focused table. */
+.table-map .scene {
+  overflow: clip;
+}
+
+.table-tag {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px 0 8px;
+  border: 2px solid var(--ink);
+  border-radius: 17px;
+  background: var(--paper);
+  font-family: var(--font-title);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+button.table-tag {
+  cursor: pointer;
+}
+
+/* A bigger place to tap than the label itself. */
+button.table-tag::after {
+  position: absolute;
+  inset: -7px -4px;
+  content: '';
+}
+
+button.table-tag:hover {
+  background: var(--butter);
+}
+
+button.table-tag[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.table-tag-booked,
+.table-tag-unsuitable,
+.table-tag-unknown {
+  background: #dcdccd;
+}
+
+.table-tag-held {
+  background: var(--sky);
+}
+
+.table-tag.table-tag-selected[aria-pressed],
+.table-tag-selected {
+  min-height: 42px;
+  border-radius: 21px;
+  background: var(--butter);
+  font-size: 18px;
+}
+
+.table-tag-other {
+  border-style: dashed;
+  background: #ecece0;
+}
+
+.table-map-tools {
+  position: absolute;
+  bottom: 22px;
+  display: flex;
+  gap: 8px;
+}
+
+.table-map-tools button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--olive);
+  border-radius: 12px;
+  background: var(--paper);
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
