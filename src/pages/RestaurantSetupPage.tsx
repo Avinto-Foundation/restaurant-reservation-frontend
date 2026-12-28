@@ -18,6 +18,9 @@ function startValues(restaurant: ManagedRestaurant | null): RestaurantInput {
   return {
     name: restaurant?.name ?? '',
     description: restaurant?.description ?? '',
+    city: restaurant?.city ?? '',
+    address: restaurant?.address ?? '',
+    cuisine: restaurant?.cuisine ?? '',
     primary_color: restaurant?.primary_color ?? '#f4a9be',
     secondary_color: restaurant?.secondary_color ?? '#7fa35a',
     is_published: restaurant?.is_published ?? false,
@@ -111,6 +114,32 @@ function RestaurantForm({ initial }: { initial: ManagedRestaurant | null }) {
           value={values.description}
           onChange={(e) => change('description', e.target.value)}
           error={error?.fields.description}
+        />
+        <div className="setup-place">
+          <Field
+            label="City (optional)"
+            maxLength={100}
+            hint="Guests can search by city."
+            value={values.city}
+            onChange={(e) => change('city', e.target.value)}
+            error={error?.fields.city}
+          />
+          <Field
+            label="Address (optional)"
+            maxLength={255}
+            hint="Street or area, without the city."
+            value={values.address}
+            onChange={(e) => change('address', e.target.value)}
+            error={error?.fields.address}
+          />
+        </div>
+        <Field
+          label="Cuisine (optional)"
+          maxLength={100}
+          hint="For example Newari, or Bakery and coffee."
+          value={values.cuisine}
+          onChange={(e) => change('cuisine', e.target.value)}
+          error={error?.fields.cuisine}
         />
         <Field
           key={fileKey}

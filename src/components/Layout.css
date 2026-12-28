@@ -30,7 +30,7 @@ main {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 20px;
+  gap: 12px 28px;
   min-height: 76px;
   padding: 12px var(--page-gap);
   border-bottom: 2px solid var(--olive);
@@ -51,6 +51,26 @@ main {
   letter-spacing: -0.5px;
   line-height: 1;
   text-decoration: none;
+}
+
+/* Tablets and phones: the search gets its own row under the logo. */
+@media (max-width: 1100px) {
+  .site-header {
+    gap: 12px 10px;
+  }
+
+  .site-header .search-bar {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-header .button {
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 16px;
+  }
 }
 
 .site-footer {

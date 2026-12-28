@@ -41,6 +41,9 @@ export interface Restaurant {
   name: string
   slug: string
   description: string
+  city: string
+  address: string
+  cuisine: string
   logo: string | null
   primary_color: string
   secondary_color: string
@@ -49,6 +52,20 @@ export interface Restaurant {
   /** Money arrives as text, such as "500.00", so no digits are lost. */
   default_deposit: string
   images: RestaurantImage[]
+}
+
+export interface FreeTime {
+  /** For example 19:30, on the restaurant's clock. */
+  time: string
+  starts_at: string
+  ends_at: string
+}
+
+/** One search result. Both fields are null when no date was asked for. */
+export interface FoundRestaurant extends Restaurant {
+  requested_time_available: boolean | null
+  /** Up to three times, the nearest to the asked time first. */
+  available_times: FreeTime[] | null
 }
 
 export interface ManagedRestaurant extends Restaurant {

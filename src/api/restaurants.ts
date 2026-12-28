@@ -1,10 +1,13 @@
 import { request } from './client'
 import { ApiError } from './errors'
-import type { ManagedRestaurant, Page, Restaurant } from './types'
+import type { FoundRestaurant, ManagedRestaurant, Page } from './types'
 
 export interface RestaurantInput {
   name: string
   description: string
+  city: string
+  address: string
+  cuisine: string
   primary_color: string
   secondary_color: string
   is_published: boolean
@@ -25,8 +28,14 @@ function toBody({ logo, ...fields }: RestaurantInput): object {
 }
 
 export const restaurantsApi = {
-  list: (page: number, signal?: AbortSignal) =>
-    request<Page<Restaurant>>(`/restaurants/?page=${page}`, { signal }),
+  /** The query holds the filters, such as "city=Lalitpur&search=momo". */
+  list: (query: string, page: number, signal?: AbortSignal) =>
+    request<Page<FoundRestaurant>>(
+      `/restaurants/?${query ? `${query}&` : ''}page=${page}`,
+      { signal },
+    ),
+
+  cities: (signal?: AbortSignal) => request<string[]>('/cities/', { signal }),
 
   /** The manager's own restaurant, or null when there is none yet. */
   async mine(signal?: AbortSignal): Promise<ManagedRestaurant | null> {

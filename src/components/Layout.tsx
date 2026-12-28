@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useAuth } from '../auth/authContext'
+import { SearchBar } from '../search/SearchBar'
+import { SearchProvider } from '../search/SearchProvider'
 import { Button, ButtonLink } from './Button'
 import { Gingham } from './Gingham'
 import './Layout.css'
@@ -12,6 +14,7 @@ function Header() {
       <Link to="/" className="logo">
         Sweetable
       </Link>
+      <SearchBar />
       <nav aria-label="Account">
         {user?.role === 'manager' && (
           <ButtonLink to="/manage/restaurant" variant="light">
@@ -48,7 +51,7 @@ export function Layout() {
   }, [pathname])
 
   return (
-    <>
+    <SearchProvider>
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -69,6 +72,6 @@ export function Layout() {
         <Link to="/register?role=manager">For restaurants</Link>
       </footer>
       <ScrollRestoration />
-    </>
+    </SearchProvider>
   )
 }
