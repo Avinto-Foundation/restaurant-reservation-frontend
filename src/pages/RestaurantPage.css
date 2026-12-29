@@ -80,57 +80,6 @@
   font-size: 20px;
 }
 
-.restaurant-choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: 14px;
-}
-
-.start-times {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.start-time {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 4px 8px;
-  border: 2px solid var(--olive);
-  border-radius: 24px;
-  background: var(--paper);
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none;
-}
-
-a.start-time:hover {
-  background: var(--butter);
-}
-
-.start-time-chosen {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-a.start-time-chosen:hover {
-  color: var(--ink);
-}
-
-.start-time-full {
-  gap: 6px;
-  border-style: dashed;
-  border-color: var(--line);
-  background: #ecece0;
-  font-size: 14px;
-}
-
 @media (max-width: 860px) {
   .restaurant-columns {
     grid-template-columns: minmax(0, 1fr);

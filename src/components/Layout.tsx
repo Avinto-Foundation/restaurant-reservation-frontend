@@ -21,6 +21,11 @@ function Header() {
             My restaurant
           </ButtonLink>
         )}
+        {user?.role === 'guest' && (
+          <ButtonLink to="/bookings" variant="light">
+            My bookings
+          </ButtonLink>
+        )}
         {user && (
           <Button variant="light" onClick={logout}>
             Log out

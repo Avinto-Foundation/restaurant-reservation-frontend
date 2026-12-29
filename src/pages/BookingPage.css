@@ -4,6 +4,10 @@
   padding: 40px 0;
 }
 
+.booking-problem {
+  padding: 12px 16px;
+}
+
 .ticket-page {
   display: grid;
   min-height: 100%;
@@ -60,6 +64,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
+}
+
+.ticket-calendar {
+  margin-bottom: 8px;
+  font-weight: 700;
 }
 
 .ticket-stub {

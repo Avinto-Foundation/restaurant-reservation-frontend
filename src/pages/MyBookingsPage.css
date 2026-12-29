@@ -1,0 +1,56 @@
+.my-bookings {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.my-bookings section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.my-bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-booking {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 16px 20px;
+  border: 2px solid var(--olive);
+  border-radius: 16px;
+}
+
+.my-booking:hover {
+  background: #f1f5e4;
+}
+
+.my-booking > div {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.my-booking h3 {
+  font-size: 20px;
+}
+
+/* The whole card is the link. */
+.my-booking a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.my-booking-past {
+  border-color: var(--line);
+}

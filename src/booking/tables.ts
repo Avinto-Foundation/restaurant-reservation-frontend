@@ -5,7 +5,16 @@ import type { TableState } from '../room/scene'
 import { formatMoney, formatSeats, hasDeposit } from './visit'
 
 /** What we show for a table. "unknown" while the server does not answer. */
-export type ShownState = 'available' | 'selected' | 'held' | 'booked' | 'unsuitable' | 'unknown'
+export type ShownState =
+  | 'available'
+  | 'selected'
+  | 'held'
+  | 'booked'
+  | 'unsuitable'
+  | 'unknown'
+  /** The guest's own table, while they change their booking. "own" can be picked. */
+  | 'own'
+  | 'current'
 
 /** Everything about one table, from the floor plan and from the server's news. */
 export interface TableInfo {
@@ -30,6 +39,8 @@ export const STATE_STICKERS: Record<Exclude<ShownState, 'unknown'>, StickerName>
   held: 'held',
   booked: 'booked',
   unsuitable: 'small',
+  own: 'star',
+  current: 'star',
 }
 
 export const ROOM_STATES: Record<ShownState, TableState> = {
@@ -39,7 +50,13 @@ export const ROOM_STATES: Record<ShownState, TableState> = {
   booked: 'booked',
   unsuitable: 'small',
   unknown: 'available',
+  own: 'available',
+  current: 'available',
 }
+
+/** The guest can choose this table now. */
+export const isPickable = ({ state, matches }: TableInfo) =>
+  matches && (state === 'available' || state === 'own')
 
 export const AREAS: Record<ZoneKind, { name: string; sticker: StickerName }> = {
   window: { name: 'Window', sticker: 'window' },
@@ -65,6 +82,9 @@ export function stateName(info: TableInfo, partySize: number): string {
       return 'Booked'
     case 'unsuitable':
       return partySize > info.table.max_guests ? 'Too small' : 'Too big'
+    case 'own':
+    case 'current':
+      return 'Your table'
     case 'unknown':
       return 'Not known right now'
   }
@@ -73,14 +93,17 @@ export function stateName(info: TableInfo, partySize: number): string {
 export const depositText = (deposit: string, currency: string) =>
   hasDeposit(deposit) ? `${formatMoney(deposit, currency)} deposit` : 'No deposit'
 
-/** "Table 5, Free, 2 to 5 guests, Main room, No deposit" */
-export const spokenTable = (info: TableInfo, partySize: number, currency: string) =>
+/**
+ * "Table 5, Free, 2 to 5 guests, Main room, No deposit". Without a currency
+ * nothing is said about the deposit.
+ */
+export const spokenTable = (info: TableInfo, partySize: number, currency: string | null) =>
   [
     `Table ${info.table.number}`,
     stateName(info, partySize),
     formatSeats(info.table),
     info.zone?.name,
-    depositText(info.deposit, currency),
+    currency && depositText(info.deposit, currency),
   ]
     .filter(Boolean)
     .join(', ')

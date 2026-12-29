@@ -1,0 +1,48 @@
+.offer-tables {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.offer-tables legend {
+  margin-bottom: 10px;
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.offer-tables label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.offer-tables label:has(:checked) {
+  border-color: var(--olive);
+  background: #f1f5e4;
+}
+
+.offer-tables label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.offer-tables input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--olive);
+}
+
+.offer-tables strong {
+  display: block;
+  font-size: 18px;
+}

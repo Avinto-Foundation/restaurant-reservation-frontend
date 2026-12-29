@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { BookableTable } from '../api/bookings'
 import { toApiError, type ApiError } from '../api/errors'
 import { restaurantsApi } from '../api/restaurants'
-import type { FloorLayout, Restaurant, ZoneKind } from '../api/types'
+import type { FloorLayout, Restaurant } from '../api/types'
 import { BookingShell } from '../booking/BookingShell'
 import { holdTable, useHold, type Hold } from '../booking/holdStore'
 import { isTemporary } from '../booking/problems'
@@ -11,14 +11,16 @@ import { SeatCard } from '../booking/SeatCard'
 import { TableList } from '../booking/TableList'
 import { TableMap } from '../booking/TableMap'
 import { TablePreview } from '../booking/TablePreview'
+import { depositText, describeTables, isPickable, type Filters } from '../booking/tables'
 import {
-  AREAS,
-  depositText,
-  describeTables,
-  STATE_STICKERS,
-  type Filters,
-  type TableInfo,
-} from '../booking/tables'
+  NARROW_ROOM,
+  NARROW_SEAT,
+  useIsNarrow,
+  WIDE_ROOM,
+  WIDE_SEAT,
+  type View,
+} from '../booking/tableStep'
+import { FloorTabs, TableFilters, TableLegend, ViewSwitch } from '../booking/TableTools'
 import { TryAgain } from '../booking/TryAgain'
 import { UnfinishedBooking } from '../booking/UnfinishedBooking'
 import { useLoad } from '../booking/useLoad'
@@ -36,34 +38,9 @@ import {
 import { VisitChips } from '../booking/VisitChips'
 import { Button, ButtonLink } from '../components/Button'
 import { Dialog } from '../components/Dialog'
-import { PixelSticker } from '../components/PixelSticker'
-import type { Insets } from '../room/fit'
 import { wantsLessMotion } from '../room/motion'
 import { formatGuests } from '../search/search'
 import './TablesPage.css'
-
-type View = 'plan' | '3d' | 'list'
-const VIEWS: { value: View; name: string }[] = [
-  { value: 'plan', name: 'Plan' },
-  { value: '3d', name: '3D' },
-  { value: 'list', name: 'List' },
-]
-
-const NARROW = window.matchMedia('(max-width: 900px)')
-const useIsNarrow = () =>
-  useSyncExternalStore(
-    (listener) => {
-      NARROW.addEventListener('change', listener)
-      return () => NARROW.removeEventListener('change', listener)
-    },
-    () => NARROW.matches,
-  )
-
-// How much of the map is under the panels. The numbers match TablesPage.css.
-const WIDE_ROOM: Insets = { top: 84, right: 384, bottom: 96, left: 24 }
-const WIDE_SEAT: Insets = { top: 0, right: 420, bottom: 0, left: 0 }
-const NARROW_ROOM: Insets = { top: 16, right: 14, bottom: 84, left: 14 }
-const NARROW_SEAT: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
 
 /** Somebody else was faster. The server suggests similar tables. */
 interface Taken {
@@ -116,10 +93,7 @@ function Tables({ restaurant, floors, visit, hold, isSeat }: TablesProps) {
   const floor = held?.floor ?? floors.find(({ id }) => id === floorId) ?? floors[0]
   const onFloor = tables.filter((info) => info.floor.id === floor.id)
 
-  const isFree = (info: TableInfo) => info.state === 'available' && info.matches
-  const freeCount = tables.filter(isFree).length
-  const areas = [...new Set(tables.flatMap(({ zone }) => zone?.kind ?? []))]
-  const features = [...new Set(tables.flatMap(({ table }) => table.features))].sort()
+  const freeCount = tables.filter(isPickable).length
   const deposits = tables
     .filter((info) => info.state !== 'unsuitable' && hasDeposit(info.deposit))
     .map((info) => Number(info.deposit))
@@ -215,27 +189,11 @@ function Tables({ restaurant, floors, visit, hold, isSeat }: TablesProps) {
 
   const seeRoom = () => navigate(mapPath)
 
-  const toggle = <T extends keyof Filters>(name: T, value: Filters[T]) => {
-    setFilters((old) => ({ ...old, [name]: value }))
-    setPreviewId(null)
-  }
-
   const header = (
     <>
       <VisitChips slug={slug} visit={visit} slot={news.slot} />
       {!hold && (
-        <div className="segments" role="group" aria-label="How to see the tables">
-          {VIEWS.map(({ value, name }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={view === value}
-              onClick={() => setView(value)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+        <ViewSwitch view={view} onChange={setView} />
       )}
     </>
   )
@@ -300,69 +258,29 @@ function Tables({ restaurant, floors, visit, hold, isSeat }: TablesProps) {
                 )}
               </div>
             )}
-            <div role="group" aria-label="Area">
-              <p className="tables-label" aria-hidden="true">
-                Area
-              </p>
-              <div className="tables-areas">
-                <button type="button" aria-pressed={!filters.area} onClick={() => toggle('area', null)}>
-                  All
-                </button>
-                {areas.map((kind: ZoneKind) => (
-                  <button
-                    key={kind}
-                    type="button"
-                    aria-pressed={filters.area === kind}
-                    onClick={() => toggle('area', kind)}
-                  >
-                    <PixelSticker name={AREAS[kind].sticker} size={19} />
-                    {AREAS[kind].name}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {features.length > 0 && (
-              <div className="tables-feature">
-                <label htmlFor="feature" className="tables-label">
-                  Feature
-                </label>
-                <select
-                  id="feature"
-                  className="field-control"
-                  value={filters.feature ?? ''}
-                  onChange={(e) => toggle('feature', e.target.value || null)}
-                >
-                  <option value="">Any</option>
-                  {features.map((feature) => (
-                    <option key={feature}>{feature}</option>
-                  ))}
-                </select>
-              </div>
-            )}
+            <TableFilters
+              tables={tables}
+              filters={filters}
+              onChange={(next) => {
+                setFilters(next)
+                setPreviewId(null)
+              }}
+            />
           </div>
         )}
 
         <div className="tables-stage" ref={stageRef}>
           {!hold && (
-            <div className="tables-floors" role="group" aria-label="Floor">
-              {floors.map((one) => {
-                const free = tables.filter((info) => info.floor.id === one.id && isFree(info)).length
-                return (
-                  <button
-                    key={one.id}
-                    type="button"
-                    aria-pressed={one.id === floor.id}
-                    onClick={() => {
-                      setFloorId(one.id)
-                      setPreviewId(null)
-                    }}
-                  >
-                    {one.name}
-                    {news.tables && `, ${free} free`}
-                  </button>
-                )
-              })}
-            </div>
+            <FloorTabs
+              floors={floors}
+              floorId={floor.id}
+              tables={tables}
+              isKnown={news.tables !== null}
+              onChange={(id) => {
+                setFloorId(id)
+                setPreviewId(null)
+              }}
+            />
           )}
           {view === 'list' && !hold ? (
             <TableList
@@ -415,16 +333,7 @@ function Tables({ restaurant, floors, visit, hold, isSeat }: TablesProps) {
           />
         )}
 
-        {!hold && view !== 'list' && (
-          <ul className="tables-legend" aria-label="What the signs mean">
-            {(['available', 'held', 'booked', 'unsuitable'] as const).map((state) => (
-              <li key={state}>
-                <PixelSticker name={STATE_STICKERS[state]} size={18} />
-                {{ available: 'Free', held: 'On hold', booked: 'Booked', unsuitable: 'Wrong size' }[state]}
-              </li>
-            ))}
-          </ul>
-        )}
+        {!hold && view !== 'list' && <TableLegend />}
 
         {hold ? (
           <SeatCard

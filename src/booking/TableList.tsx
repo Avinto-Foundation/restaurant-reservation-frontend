@@ -1,12 +1,13 @@
 import { Button } from '../components/Button'
 import { PixelSticker } from '../components/PixelSticker'
-import { AREAS, depositText, STATE_STICKERS, stateName, type TableInfo } from './tables'
+import { AREAS, depositText, isPickable, STATE_STICKERS, stateName, type TableInfo } from './tables'
 import { formatSeats } from './visit'
 
 interface Props {
   tables: TableInfo[]
   partySize: number
-  currency: string
+  /** null does not show deposits: a change of a booking never costs more. */
+  currency: string | null
   /** The table id or "any" that we are asking for right now. */
   picking: string | null
   onPick: (tableId: string) => void
@@ -26,9 +27,10 @@ export function TableList({ tables, partySize, currency, picking, onPick }: Prop
             <div>
               <h3>Table {table.number}</h3>
               <p className="small">{details.join(', ')}</p>
-              <p className="small">{depositText(deposit, currency)}</p>
+              {currency && <p className="small">{depositText(deposit, currency)}</p>}
+              {state === 'own' && <p className="small">Your table now</p>}
             </div>
-            {state === 'available' || table.id === picking ? (
+            {isPickable(info) || table.id === picking ? (
               <Button
                 aria-label={`Pick table ${table.number}`}
                 busy={picking !== null}
