@@ -1,4 +1,5 @@
 import { Link, Navigate, useLocation } from 'react-router'
+import type { Role } from '../api/types'
 import { useAuth } from '../auth/authContext'
 import { LoginForm } from '../auth/LoginForm'
 import { PageShell } from '../components/PageShell'
@@ -10,14 +11,16 @@ interface LoginState {
   notice?: string
 }
 
+/** Where each role starts after a login. */
+const HOMES: Record<Role, string> = { guest: '/', manager: '/manage/restaurant', staff: '/staff' }
+
 export function LoginPage() {
   const { user } = useAuth()
   const state = useLocation().state as LoginState | null
 
   // Also runs right after a login, because then the user is known.
   if (user) {
-    const home = user.role === 'manager' ? '/manage/restaurant' : '/'
-    return <Navigate to={state?.from ?? home} replace />
+    return <Navigate to={state?.from ?? HOMES[user.role]} replace />
   }
 
   return (

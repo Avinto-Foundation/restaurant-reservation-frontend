@@ -19,6 +19,7 @@ import { RegisterPage } from './pages/RegisterPage'
 import { RestaurantPage } from './pages/RestaurantPage'
 import { RestaurantSetupPage } from './pages/RestaurantSetupPage'
 import { RestaurantsPage } from './pages/RestaurantsPage'
+import { StaffPage } from './pages/StaffPage'
 import { TablesPage } from './pages/TablesPage'
 
 const bookingPages: RouteObject[] = [
@@ -33,6 +34,15 @@ const pages: RouteObject[] = [
     element: (
       <RequireRole role="manager">
         <LayoutEditorPage />
+      </RequireRole>
+    ),
+  },
+  {
+    // Made for a tablet, with its own top bar.
+    path: '/staff',
+    element: (
+      <RequireRole role="staff">
+        <StaffPage />
       </RequireRole>
     ),
   },

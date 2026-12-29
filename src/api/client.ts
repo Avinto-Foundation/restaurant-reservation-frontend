@@ -110,10 +110,14 @@ function getFreshToken(oldToken: string | null): Promise<string> {
   return refreshing
 }
 
-export async function request<T>(
+export const request = async <T>(path: string, options?: RequestOptions): Promise<T> =>
+  (await requestWithHeaders<T>(path, options)).body
+
+/** For the few answers that also say something in a header. */
+export async function requestWithHeaders<T>(
   path: string,
   options: RequestOptions = {},
-): Promise<T> {
+): Promise<{ body: T; headers: Headers }> {
   const token = options.auth ? tokens.access() : null
   let response = await send(path, options, token)
 
@@ -124,5 +128,5 @@ export async function request<T>(
 
   const body = await readBody(response)
   if (!response.ok) throw errorFromResponse(response.status, body)
-  return body as T
+  return { body: body as T, headers: response.headers }
 }
