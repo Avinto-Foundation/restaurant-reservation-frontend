@@ -6,8 +6,8 @@ set up their restaurant.
 
 > Built so far: design system, 3D room, home page, register, login,
 > restaurant setup and the layout editor. Guests can choose a table,
-> book it and pay a deposit. Changing or cancelling a booking and the staff
-> screen are not built yet.
+> book it, pay a deposit, and change or cancel their booking. The staff
+> screen is not built yet.
 
 **Stack:** React, TypeScript, Vite, React Router, plain Canvas 2D
 
@@ -100,6 +100,21 @@ objects turn around their centre.
   10 seconds. After an error it shows no table as free. Live updates can replace
   the refreshing there.
 - Times are shown on the restaurant's clock.
+
+## How changing a booking works
+
+- `ManagedBooking.tsx` loads one booking for its pages, from the account
+  (`/bookings/:reference`) or through the secure link from an email
+  (`/bookings/link/:token`). After a change it shows the server's answer at once.
+- A change has three steps, and all of them are in the address: the time, the
+  table, and the preview. Nothing is held. Only the last button saves.
+- The page sends back the `version` and the refund that the guest has seen. After
+  a 409 it shows the latest state and waits for a new click. It never sends
+  anything again by itself.
+- The API calls a guest's own table "booked", like any other. So the map offers it
+  as "Your table", and the server decides in the preview.
+- `/payments/offer/:token` is for a guest who paid too late: a similar table, or
+  the money back.
 
 ## How login works
 

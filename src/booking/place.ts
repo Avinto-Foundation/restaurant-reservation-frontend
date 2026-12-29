@@ -2,15 +2,17 @@ import { restaurantsApi } from '../api/restaurants'
 import { useLoad } from './useLoad'
 
 /** The restaurant and its floors, for pages that only know the slug. */
-export function usePlace(slug: string | null) {
-  const { data } = useLoad(slug, async (signal) => {
+export const usePlace = (slug: string | null) => useLoadPlace(slug).data
+
+/** The same, for pages that cannot work without it and must show a problem. */
+export function useLoadPlace(slug: string | null) {
+  return useLoad(slug, async (signal) => {
     const [restaurant, floors] = await Promise.all([
       restaurantsApi.get(slug!, signal),
       restaurantsApi.floors(slug!, signal),
     ])
-    return { restaurant, floors }
+    return { restaurant, floors: floors.sort((a, b) => a.position - b.position) }
   })
-  return data
 }
 
 export type Place = NonNullable<ReturnType<typeof usePlace>>

@@ -1,3 +1,4 @@
+import type { Door } from '../api/bookings'
 import { formatDate, formatTime, isBookableDate, isTime, MAX_GUESTS, today } from '../search/search'
 
 /** When and with how many people. Written in the page address. */
@@ -38,6 +39,17 @@ export const tablesPath = (slug: string, visit: Visit) =>
 export const seatPath = (slug: string, visit: Visit) => `${tablesPath(slug, visit)}&seat=1`
 export const checkoutPath = (slug: string) => `/restaurants/${slug}/checkout`
 export const bookingPath = (reference: string) => `/bookings/${reference}`
+/** The booking's page: with a login, or with the secure link from an email. */
+export const doorPath = (door: Door) =>
+  door.by === 'account' ? bookingPath(door.reference) : `/bookings/link/${encodeURIComponent(door.token)}`
+
+/** The pages for a change. Back and refresh work, because all is in the address. */
+export const changePath = (door: Door, visit?: Visit, step?: { table: string } | 'tables') => {
+  const path = `${doorPath(door)}/change`
+  if (!visit) return path
+  const next = step === undefined ? '' : step === 'tables' ? '&tables=1' : `&table=${step.table}`
+  return `${path}?${writeVisit(visit)}${next}`
+}
 
 // The API writes every time on the restaurant's clock, such as
 // 2027-01-01T19:30:00+05:45. Cutting the text keeps that clock. A Date object

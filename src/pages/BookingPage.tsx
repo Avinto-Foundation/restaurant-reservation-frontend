@@ -1,18 +1,24 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useParams } from 'react-router'
-import { bookingsApi, type Booking } from '../api/bookings'
-import { useAuth } from '../auth/authContext'
-import { AccountPanel } from '../booking/AccountPanel'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Booking } from '../api/bookings'
 import { BookingShell } from '../booking/BookingShell'
-import { calendarFile, download } from '../booking/calendar'
+import { calendarFile, download, googleCalendarUrl } from '../booking/calendar'
+import { CancelDialog } from '../booking/CancelDialog'
+import {
+  canCancel,
+  canChange,
+  isWaiting,
+  STATUS_NAMES,
+  useManaged,
+  type Managed,
+} from '../booking/manage'
 import { PaymentPanel } from '../booking/PaymentPanel'
-import { findTable, usePlace, type Place } from '../booking/place'
-import { isTemporary } from '../booking/problems'
+import { findTable, type Place } from '../booking/place'
 import { TableSummary } from '../booking/TableSummary'
 import { TryAgain } from '../booking/TryAgain'
-import { useLoad } from '../booking/useLoad'
 import { useSecondsLeft } from '../booking/useSecondsLeft'
 import {
+  bookingPath,
+  changePath,
   clockName,
   dateOf,
   formatLongDate,
@@ -24,9 +30,10 @@ import {
 } from '../booking/visit'
 import { Button, ButtonLink } from '../components/Button'
 import { Card } from '../components/Card'
+import { Chip } from '../components/Chip'
+import { FormAlert } from '../components/FormAlert'
 import { formatPlace } from '../components/formatPlace'
 import { Gingham } from '../components/Gingham'
-import { PixelSticker } from '../components/PixelSticker'
 import type { Camera } from '../room/camera'
 import { SceneCanvas } from '../room/SceneCanvas'
 import { buildRoom } from '../room/scene'
@@ -73,8 +80,22 @@ const TITLES: Partial<Record<Booking['status'], string>> = {
   no_show: 'We missed you',
 }
 
+/** What happens with the deposit of a cancelled booking. */
+function cancelledText({ deposit, refund_due, currency }: Booking): string {
+  if (!hasDeposit(deposit)) return 'There was no deposit, so there is nothing to give back.'
+  return hasDeposit(refund_due ?? '0')
+    ? `You get ${formatMoney(refund_due!, currency)} back. It can take some days to arrive.`
+    : 'No money comes back.'
+}
+
 /** The confirmation, like a ticket. */
-function Ticket({ booking, place }: { booking: Booking; place: Place | null }) {
+function Ticket({ managed, onCancel }: { managed: Managed; onCancel: () => void }) {
+  const { booking, place, door, news, update } = managed
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  // The button that had the focus is gone after a change or a cancellation.
+  useEffect(() => {
+    if (news) titleRef.current?.focus()
+  }, [news])
   const found = findTable(place, booking.table)
   const restaurant = place?.restaurant
   const name = restaurant?.name ?? 'the restaurant'
@@ -83,16 +104,21 @@ function Ticket({ booking, place }: { booking: Booking; place: Place | null }) {
   const title =
     TITLES[booking.status] ?? greeting(date, restaurant?.timezone ?? 'Asia/Kathmandu')
 
-  function addToCalendar() {
+  const event = {
+    title: `Table ${booking.table_number} at ${name}`,
+    place: restaurant
+      ? [name, formatPlace(restaurant.address, restaurant.city)].filter(Boolean).join(', ')
+      : name,
+    text: `Booking reference ${booking.reference}`,
+    startsAt: booking.starts_at,
+    endsAt: booking.ends_at,
+  }
+
+  function downloadEvent() {
     const file = calendarFile({
+      ...event,
       id: booking.reference,
-      title: `Table ${booking.table_number} at ${name}`,
-      place: restaurant
-        ? [name, formatPlace(restaurant.address, restaurant.city)].filter(Boolean).join(', ')
-        : name,
-      text: `Booking reference ${booking.reference}, ${booking.party_size} guests`,
-      startsAt: booking.starts_at,
-      endsAt: booking.ends_at,
+      text: `${event.text}, ${booking.party_size} guests`,
     })
     download(file, `sweetable-${booking.reference}.ics`)
   }
@@ -101,12 +127,28 @@ function Ticket({ booking, place }: { booking: Booking; place: Place | null }) {
     <div className="ticket-page">
       <div className="ticket">
         <div className="ticket-text">
-          <h1>{title}</h1>
+          {news && (
+            <FormAlert tone="success">
+              {news === 'changed' ? 'Your booking is changed.' : 'Your booking is cancelled.'} We
+              send an email to {booking.contact_email}.
+            </FormAlert>
+          )}
+          <h1 ref={titleRef} tabIndex={-1}>
+            {title}
+          </h1>
+          <p>
+            <Chip tone={isConfirmed ? 'sage' : undefined}>
+              Status: {STATUS_NAMES[booking.status]}
+            </Chip>
+          </p>
           {isConfirmed && (
-            <p className="ticket-lead" role="status">
-              Table {booking.table_number} at {name} is yours. We send the details to{' '}
-              {booking.contact_email}.
+            <p className="ticket-lead">
+              Table {booking.table_number} at {name} is yours.
+              {!news && ` We send the details to ${booking.contact_email}.`}
             </p>
+          )}
+          {booking.status === 'cancelled' && (
+            <p className="ticket-lead">{cancelledText(booking)}</p>
           )}
           <dl className="ticket-facts">
             <div>
@@ -158,6 +200,22 @@ function Ticket({ booking, place }: { booking: Booking; place: Place | null }) {
               <dt>Phone</dt>
               <dd>{booking.contact_phone}</dd>
             </div>
+            {isConfirmed && hasDeposit(booking.deposit) && booking.max_refund_percent < 100 && (
+              <div>
+                <dt>Refund limit after your change</dt>
+                <dd>
+                  {booking.max_refund_percent > 0
+                    ? `At most ${booking.max_refund_percent}% of the deposit`
+                    : 'No refund'}
+                </dd>
+              </div>
+            )}
+            {booking.cancel_reason && (
+              <div>
+                <dt>Reason</dt>
+                <dd>{booking.cancel_reason}</dd>
+              </div>
+            )}
             {booking.notes && (
               <div>
                 <dt>Your note</dt>
@@ -165,12 +223,54 @@ function Ticket({ booking, place }: { booking: Booking; place: Place | null }) {
               </div>
             )}
           </dl>
+          {isConfirmed && !canChange(booking) && (
+            <p>This visit has started. Please ask the restaurant if you need to change anything.</p>
+          )}
           <div className="ticket-buttons">
-            {isConfirmed && <Button onClick={addToCalendar}>Add to calendar</Button>}
+            {canChange(booking) && (
+              <ButtonLink to={changePath(door)} onClick={() => update(booking)}>
+                Change
+              </ButtonLink>
+            )}
+            {canCancel(booking) && (
+              <Button variant="light" onClick={onCancel}>
+                Cancel
+              </Button>
+            )}
+            {door.by === 'account' && (
+              <ButtonLink to="/bookings" variant="light">
+                My bookings
+              </ButtonLink>
+            )}
             <ButtonLink to={restaurantPath(booking.restaurant)} variant="light">
               See the restaurant
             </ButtonLink>
           </div>
+          {isConfirmed && (
+            <div role="group" aria-labelledby="calendar">
+              <p id="calendar" className="ticket-calendar">
+                Add to calendar
+              </p>
+              <div className="ticket-buttons">
+                {/* Google needs the restaurant's name, address and timezone. */}
+                {restaurant && (
+                  <ButtonLink
+                    to={googleCalendarUrl(event, restaurant.timezone)}
+                    target="_blank"
+                    // This page's address can be a secure link, so Google never gets it.
+                    rel="noopener noreferrer"
+                    variant="light"
+                  >
+                    Google Calendar
+                    <span className="visually-hidden"> (opens in a new tab)</span>
+                  </ButtonLink>
+                )}
+                <Button variant="light" onClick={downloadEvent}>
+                  Apple or Outlook
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
         <div className="ticket-stub">
           <TableDrawing place={place} tableId={booking.table} />
@@ -186,11 +286,8 @@ function Ticket({ booking, place }: { booking: Booking; place: Place | null }) {
 }
 
 /** Waiting for the deposit. */
-function Unpaid({ booking, place, onChanged }: {
-  booking: Booking
-  place: Place | null
-  onChanged: () => void
-}) {
+function Unpaid({ managed, onCancel }: { managed: Managed; onCancel: () => void }) {
+  const { booking, place, door, reload: onChanged } = managed
   const until = booking.hold_expires_at
   const seconds = useSecondsLeft(until)
   return (
@@ -201,7 +298,28 @@ function Unpaid({ booking, place, onChanged }: {
       <div className="checkout">
         <Card>
           {until && seconds > 0 ? (
-            <PaymentPanel booking={{ ...booking, hold_expires_at: until }} onChanged={onChanged} />
+            <div className="form">
+              {door.by === 'account' ? (
+                <PaymentPanel
+                  booking={{ ...booking, hold_expires_at: until }}
+                  onChanged={onChanged}
+                />
+              ) : (
+                <>
+                  <h1>Your deposit is not paid yet</h1>
+                  <p>
+                    Table {booking.table_number} is kept for you for a few minutes. Sign in to pay
+                    the deposit.
+                  </p>
+                  <ButtonLink to={bookingPath(booking.reference)}>Sign in and pay</ButtonLink>
+                </>
+              )}
+              {canCancel(booking) && (
+                <Button variant="light" onClick={onCancel}>
+                  Cancel this booking
+                </Button>
+              )}
+            </div>
           ) : (
             <div className="form">
               <div role="alert">
@@ -242,67 +360,29 @@ function Unpaid({ booking, place, onChanged }: {
 
 /** One booking: the payment while it is waiting, then the confirmation. */
 export function BookingPage() {
-  const { reference = '' } = useParams()
-  const { user } = useAuth()
-  const { data, error, reload } = useLoad(user ? `${user.id} ${reference}` : null, (signal) =>
-    bookingsApi.get(reference, signal),
-  )
-  // Keep showing the booking while it is loaded again.
-  const [last, setLast] = useState<{ user: number; booking: Booking } | null>(null)
-  if (data && user && data !== last?.booking) setLast({ user: user.id, booking: data })
-  const booking =
-    data ?? (last && last.user === user?.id && last.booking.reference === reference && !error
-      ? last.booking
-      : null)
-  const place = usePlace(booking?.restaurant ?? null)
-  const onChanged = useCallback(() => reload(), [reload])
-
-  // The guest may have paid in another tab or app.
-  const isWaiting = booking?.status === 'pending_payment' || booking?.status === 'payment_failed'
-  useEffect(() => {
-    if (!isWaiting) return
-    const check = () => {
-      if (document.visibilityState === 'visible') reload()
-    }
-    document.addEventListener('visibilitychange', check)
-    return () => document.removeEventListener('visibilitychange', check)
-  }, [isWaiting, reload])
+  const managed = useManaged()
+  const { booking, place, error, reload } = managed
+  const [isCancelling, setIsCancelling] = useState(false)
+  const waiting = isWaiting(booking)
+  const onCancel = () => setIsCancelling(true)
 
   return (
     <BookingShell
-      title={isWaiting ? 'Pay the deposit' : 'Your booking'}
+      title={waiting ? 'Pay the deposit' : 'Your booking'}
       name={place?.restaurant.name}
       look="page"
     >
-      {!user ? (
-        <div className="booking-account">
-          <Card>
-            <AccountPanel title="Your booking" text="Sign in to see your booking." />
-          </Card>
-        </div>
-      ) : booking && isWaiting ? (
-        <Unpaid booking={booking} place={place} onChanged={onChanged} />
-      ) : booking ? (
-        <Ticket booking={booking} place={place} />
-      ) : (
-        <div className="tables-message">
-          {error && isTemporary(error) ? (
-            <TryAgain error={error} onRetry={reload} />
-          ) : error ? (
-            <>
-              <PixelSticker name="held" size={56} />
-              <h1>We cannot find this booking</h1>
-              <p role="status">
-                It may belong to another account, or the time to pay is over. If you have already
-                paid, you do not need to do anything: we check it and send you an email.
-              </p>
-              <ButtonLink to="/restaurants">See all restaurants</ButtonLink>
-            </>
-          ) : (
-            <p role="status">Loading your booking…</p>
-          )}
+      {error && (
+        <div className="booking-problem">
+          <TryAgain error={error} onRetry={reload} />
         </div>
       )}
+      {waiting ? (
+        <Unpaid managed={managed} onCancel={onCancel} />
+      ) : (
+        <Ticket managed={managed} onCancel={onCancel} />
+      )}
+      {isCancelling && <CancelDialog {...managed} onClose={() => setIsCancelling(false)} />}
     </BookingShell>
   )
 }

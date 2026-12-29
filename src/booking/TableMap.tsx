@@ -15,7 +15,7 @@ import { ease, useAnimatedNumber } from '../room/motion'
 import { SceneCanvas, type Marker } from '../room/SceneCanvas'
 import { buildRoom } from '../room/scene'
 import { seatOrbit } from './seat'
-import { ROOM_STATES, spokenTable, STATE_STICKERS, type TableInfo } from './tables'
+import { isPickable, ROOM_STATES, spokenTable, STATE_STICKERS, type TableInfo } from './tables'
 import './TableMap.css'
 
 interface Point {
@@ -40,7 +40,8 @@ interface Props {
   floor: FloorLayout
   tables: TableInfo[]
   partySize: number
-  currency: string
+  /** null does not show deposits: a change of a booking never costs more. */
+  currency: string | null
   is3D: boolean
   /** The table whose view we show, or null for the whole room. */
   seat: FloorTable | null
@@ -267,14 +268,13 @@ export function TableMap({
               {table.number}
             </>
           )
-          const canPick = state === 'available' && matches
           return {
             id: table.id,
             at,
-            content: canPick ? (
+            content: isPickable(info) ? (
               <button
                 type="button"
-                className={`table-tag ${isChosen ? 'table-tag-selected' : ''}`}
+                className={`table-tag table-tag-${isChosen ? 'selected' : state}`}
                 aria-label={label}
                 aria-pressed={chosenId === null ? undefined : isChosen}
                 aria-disabled={isBusy || undefined}

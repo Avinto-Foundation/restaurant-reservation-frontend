@@ -75,6 +75,11 @@ button.table-tag[aria-disabled='true'] {
   font-size: 18px;
 }
 
+.table-tag.table-tag-own,
+.table-tag-current {
+  background: var(--butter);
+}
+
 .table-tag-other {
   border-style: dashed;
   background: #ecece0;
