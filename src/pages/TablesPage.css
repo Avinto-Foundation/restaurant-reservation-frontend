@@ -206,11 +206,18 @@
 }
 
 .table-list-state {
+  animation: table-list-news 0.6s ease;
   display: flex;
   align-items: center;
   gap: 6px;
   font-size: 14px;
   font-weight: 800;
+}
+
+@keyframes table-list-news {
+  from {
+    opacity: 0.2;
+  }
 }
 
 .table-list-empty {

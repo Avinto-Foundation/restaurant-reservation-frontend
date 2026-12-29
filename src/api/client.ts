@@ -71,6 +71,20 @@ export function setSessionExpiredHandler(handler: () => void) {
   onSessionExpired = handler
 }
 
+/** The server's clock minus ours, as far as we know. A device can be wrong. */
+let clockGap = 0
+
+/** When a token starts and ends, in milliseconds. It is not checked here. */
+function readTimes(token: string): { starts: number; ends: number } {
+  try {
+    const text = atob(token.split('.')[1].replaceAll('-', '+').replaceAll('_', '/'))
+    const { iat, exp } = JSON.parse(text) as { iat: number; exp: number }
+    return { starts: iat * 1000, ends: exp * 1000 }
+  } catch {
+    return { starts: Date.now(), ends: 0 }
+  }
+}
+
 let refreshing: Promise<string> | null = null
 
 async function refreshAccessToken(): Promise<string> {
@@ -86,6 +100,7 @@ async function refreshAccessToken(): Promise<string> {
   const stillSameLogin = tokens.refresh() === refresh
   if (response.ok && stillSameLogin) {
     const { access } = body as { access: string }
+    clockGap = readTimes(access).starts - Date.now()
     tokens.saveAccess(access)
     return access
   }
@@ -108,6 +123,17 @@ function getFreshToken(oldToken: string | null): Promise<string> {
     refreshing = null
   })
   return refreshing
+}
+
+/**
+ * A token for the live updates, which cannot repeat a request after a 401. It is
+ * a new one when ours ends within two minutes, or when the server refused it.
+ */
+export async function getLiveToken(refused: string | null) {
+  let token = tokens.access()
+  const lasts = () => (token ? readTimes(token).ends - Date.now() - clockGap : 0)
+  if (!token || token === refused || lasts() < 120_000) token = await getFreshToken(token)
+  return { token, lasts: lasts() }
 }
 
 export const request = async <T>(path: string, options?: RequestOptions): Promise<T> =>

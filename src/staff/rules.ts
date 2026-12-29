@@ -101,8 +101,13 @@ export type Doubt = 'holds' | 'connection' | null
 export const isDoubtful = ({ state }: TableNow, doubt: Doubt) =>
   doubt === 'connection' || (doubt === 'holds' && state === 'free')
 
+/** Guests can be booking this table online now, and we cannot see it. */
+export const isUnsure = ({ state }: TableNow, doubt: Doubt) =>
+  doubt === 'holds' && state === 'free'
+
 /** The word on the map: "free", "7:45", "seated" or "blocked". "free?" is in doubt. */
 export const shortState = (table: TableNow, doubt: Doubt) => {
+  if (isUnsure(table, doubt)) return 'not sure'
   const { state, next_starts_at } = table
   const word =
     state === 'reserved_soon' && next_starts_at
@@ -116,10 +121,10 @@ export const spokenState = (table: TableNow, doubt: Doubt) => {
   const { number, state, next_starts_at, booking } = table
   return [
     `Table ${number}`,
-    TABLE_SIGNS[state].name,
+    isUnsure(table, doubt) ? 'Not sure if it is free' : TABLE_SIGNS[state].name,
     state === 'reserved_soon' && next_starts_at && formatTime(timeOf(next_starts_at)),
     booking && booking.status !== 'held' && guestName(booking),
-    isDoubtful(table, doubt) && 'not certain now',
+    isDoubtful(table, doubt) && doubt === 'connection' && 'not certain now',
   ]
     .filter(Boolean)
     .join(', ')

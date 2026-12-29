@@ -95,7 +95,7 @@ function Floor({ team }: { team: Team }) {
   const plan = useLoad(`floors ${slug}`, (signal) => within(restaurantsApi.floors(slug, signal)))
   const [date, setDate] = useState<string | null>(null)
   const staffFloor = useStaffFloor(date, true)
-  const { known, day, error, alerts, dismiss, refresh, learn } = staffFloor
+  const { known, day, isPaused, error, alerts, dismiss, refresh, learn } = staffFloor
   const chime = useChime(alerts[0]?.id ?? 0)
 
   const [floorId, setFloorId] = useState<number | null>(null)
@@ -148,7 +148,7 @@ function Floor({ team }: { team: Team }) {
   const canNext = next && allowedNow(next, tables.find(({ id }) => id === next.table), now)
   const seated = tables.filter(({ state }) => state === 'seated').length
   const soon = tables.filter(({ state }) => state === 'reserved_soon').length
-  const doubt: Doubt = error ? 'connection' : known.holdsUnknown ? 'holds' : null
+  const doubt: Doubt = error ? 'connection' : isPaused || known.holdsUnknown ? 'holds' : null
   const isToday = !date || date === today.date
 
   function pickBooking(reference: string) {
@@ -306,7 +306,7 @@ function Floor({ team }: { team: Team }) {
                     aria-pressed={id === floor?.id}
                     onClick={() => setFloorId(id)}
                   >
-                    {name}, {free} free{doubt && '?'}
+                    {name}, {doubt === 'holds' ? 'free tables not known' : `${free} free${doubt ? '?' : ''}`}
                   </button>
                 )
               })}
@@ -329,7 +329,7 @@ function Floor({ team }: { team: Team }) {
                   </p>
                 ) : (
                   <p>
-                    <strong>&quot;Free&quot; is not certain now.</strong> We cannot see which tables
+                    <strong>We are not sure which tables are free.</strong> We cannot see which tables
                     guests are booking online. Check before you seat a walk-in.
                   </p>
                 )}

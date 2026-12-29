@@ -263,7 +263,7 @@ export function TableMap({
           const look = (
             <>
               {state !== 'unknown' && (
-                <PixelSticker name={STATE_STICKERS[isChosen ? 'selected' : state]} size={17} />
+                <PixelSticker name={STATE_STICKERS[isChosen && isPickable(info) ? 'selected' : state]} size={17} />
               )}
               {table.number}
             </>
@@ -271,6 +271,8 @@ export function TableMap({
           return {
             id: table.id,
             at,
+            // Always a button: when somebody takes the table, its colour fades
+            // and the keyboard focus stays here.
             content: isPickable(info) ? (
               <button
                 type="button"
@@ -284,13 +286,15 @@ export function TableMap({
                 {look}
               </button>
             ) : (
-              <span
-                className={`table-tag table-tag-${matches ? state : 'other'}`}
-                role="img"
+              <button
+                type="button"
+                className={`table-tag table-tag-off table-tag-${matches ? state : 'other'}`}
                 aria-label={matches ? label : `${label}, does not fit your filters`}
+                aria-disabled
+                tabIndex={-1}
               >
                 {look}
-              </span>
+              </button>
             ),
           }
         })

@@ -38,8 +38,14 @@
   white-space: nowrap;
 }
 
+/* Somebody took a table or gave it back: a calm change of the colour. */
 button.table-tag {
   cursor: pointer;
+  transition: background-color 0.6s ease;
+}
+
+button.table-tag.table-tag-off {
+  cursor: inherit;
 }
 
 /* A bigger place to tap than the label itself. */
@@ -49,11 +55,11 @@ button.table-tag::after {
   content: '';
 }
 
-button.table-tag:hover {
+button.table-tag:not(.table-tag-off):hover {
   background: var(--butter);
 }
 
-button.table-tag[aria-disabled='true'] {
+button.table-tag[aria-disabled='true']:not(.table-tag-off) {
   cursor: progress;
 }
 

@@ -10,6 +10,8 @@ export interface StartTime {
   time: string
   starts_at: string
   ends_at: string
+  /** `ends_at` plus the cleaning time. An older server does not send it. */
+  blocked_until?: string
   available: boolean
 }
 

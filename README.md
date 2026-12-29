@@ -47,6 +47,10 @@ You need [ngrok](https://ngrok.com/download), signed in to a free account.
 Visitors first see a warning page from ngrok and click **Visit Site**. Anyone with
 the link can use the site and the API until you stop ngrok. `/admin` is not shared.
 
+Live updates also go through the link, but only to their two addresses. The backend
+checks which website is asking, so its `CORS_ALLOWED_ORIGINS` needs the ngrok
+address. Without it the site still works, but asks every 10 to 15 seconds.
+
 ## Folders
 
 | Folder | What is inside |
@@ -57,6 +61,7 @@ the link can use the site and the API until you stop ngrok. `/admin` is not shar
 | `src/booking/` | Holds, table states, the table map and list, payments |
 | `src/components/` | Design system: Button, Chip, Field, Card, Gingham, PixelSticker |
 | `src/editor/` | The layout editor. The rules are plain TypeScript, separate from React |
+| `src/live/` | The connection for live updates, and the rule for "is it free?" |
 | `src/pages/` | One file per page |
 | `src/room/` | The 3D room |
 | `src/styles/` | Colours, fonts and basic styles |
@@ -96,9 +101,8 @@ objects turn around their centre.
   there is a message. So a guest sees a hold or a message, never nothing.
 - After checkout it is a booking, not a hold, and it is never released from here.
   `/bookings/:reference` always asks the server, also after the payment page.
-- `useTableStates.ts` is the only place that loads the table states, every
-  10 seconds. After an error it shows no table as free. Live updates can replace
-  the refreshing there.
+- `useTableStates.ts` is the only place that loads the table states. After an
+  error it shows no table as free.
 - Times are shown on the restaurant's clock.
 
 ## How changing a booking works
@@ -111,8 +115,9 @@ objects turn around their centre.
 - The page sends back the `version` and the refund that the guest has seen. After
   a 409 it shows the latest state and waits for a new click. It never sends
   anything again by itself.
-- The API calls a guest's own table "booked", like any other. So the map offers it
-  as "Your table", and the server decides in the preview.
+- The API calls a guest's own table "booked", like any other. The live updates leave
+  the guest's own booking out, so the map can offer it as "Your table". The server
+  decides in the preview.
 - `/payments/offer/:token` is for a guest who paid too late: a similar table, or
   the money back.
 
@@ -122,10 +127,9 @@ objects turn around their centre.
   for a 1024 px tablet, and on phones the map comes first, then the bookings.
 - `GET manage/team/` gives the restaurant of the login. Its `slug` loads the
   published floor plan. Without a published plan the page says so.
-- `useStaffFloor.ts` is the only place that loads the tables, bookings and blocks,
-  every 10 seconds while the page is visible. After an error the old state stays,
-  but the map turns grey and says how old it is. When the server cannot see the
-  holds, free tables show "free?". Live updates can replace the refreshing there.
+- `useStaffFloor.ts` is the only place that loads the tables, bookings and blocks.
+  After an error the old state stays, but the map turns grey and says how old it is.
+  When the server cannot see the holds, free tables show "not sure".
 - Alerts come from comparing two refreshes. So they cover today and the other day
   that is open, and nothing from before the page was opened.
 - `rules.ts` decides which buttons to show, with the same times as the server. The
@@ -134,6 +138,24 @@ objects turn around their centre.
   shows the latest state and waits for a new click.
 - A walk-in gets the usual time. If the server answers that a booking comes sooner,
   the page offers the time that is left, minus the time to clean the table.
+
+## How live updates work
+
+- `src/live/connection.ts` keeps one WebSocket open while the page is visible. It
+  sends the login as the first message, connects again after a growing, partly
+  random wait, and stops when the server says that trying again cannot help.
+- **Guests:** the API gives the start times and which tables fit. Then the live busy
+  lists say what is taken. `busy.ts` has the same rule as the server: a table is
+  taken when `from` is before `blocked_until` and `until` is after `starts_at`. An
+  older server does not send `blocked_until`. Then the API decides the unclear cases.
+- **Staff:** a message only says that something has changed. Then the page loads the
+  details once, also when several changes come together. It also loads them when the
+  clock changes a table, for example to "arriving soon".
+- Without live updates, both pages ask the API every 10 to 15 seconds. They never do
+  both at once.
+- While the server cannot see the holds ("paused"), no table is shown as free.
+- The server sends nothing when only the name or the number of guests of a booking
+  changes. The staff screen shows that after the next reload.
 
 ## How login works
 

@@ -6,6 +6,7 @@ import { restaurantsApi } from '../api/restaurants'
 import type { FloorLayout, Restaurant } from '../api/types'
 import { BookingShell } from '../booking/BookingShell'
 import { holdTable, useHold, type Hold } from '../booking/holdStore'
+import { isSameVisit } from '../booking/manage'
 import { isTemporary } from '../booking/problems'
 import { SeatCard } from '../booking/SeatCard'
 import { TableList } from '../booking/TableList'
@@ -20,7 +21,14 @@ import {
   WIDE_SEAT,
   type View,
 } from '../booking/tableStep'
-import { FloorTabs, TableFilters, TableLegend, ViewSwitch } from '../booking/TableTools'
+import {
+  FloorTabs,
+  PausedNote,
+  TableFilters,
+  TableLegend,
+  TablesCount,
+  ViewSwitch,
+} from '../booking/TableTools'
 import { TryAgain } from '../booking/TryAgain'
 import { UnfinishedBooking } from '../booking/UnfinishedBooking'
 import { useLoad } from '../booking/useLoad'
@@ -54,11 +62,13 @@ interface TablesProps {
   visit: Visit & { time: string }
   /** The held table, while we show the view from its seat. */
   hold: Hold | null
+  /** The table that is on hold for this guest, also on the way to its seat. */
+  ownTableId: string | null
   /** The address is the one of a seat. */
   isSeat: boolean
 }
 
-function Tables({ restaurant, floors, visit, hold, isSeat }: TablesProps) {
+function Tables({ restaurant, floors, visit, hold, ownTableId, isSeat }: TablesProps) {
   const { slug, currency } = restaurant
   const navigate = useNavigate()
   const isNarrow = useIsNarrow()
@@ -85,7 +95,7 @@ function Tables({ restaurant, floors, visit, hold, isSeat }: TablesProps) {
   }, [isOldSeat, mapPath, navigate])
 
   const tables = describeTables(
-    floors, news.tables, filters, hold?.tableId ?? picking, restaurant.default_deposit,
+    floors, news.tables, filters, ownTableId ?? picking, restaurant.default_deposit,
   )
   const held = hold ? tables.find(({ table }) => table.id === hold.tableId) : undefined
   // Stay on the floor of the held table, also after going back to the room.
@@ -201,14 +211,14 @@ function Tables({ restaurant, floors, visit, hold, isSeat }: TablesProps) {
   const pickingNumber = tables.find(({ table }) => table.id === picking)?.table.number
   const status = picking
     ? `Holding ${pickingNumber ? `table ${pickingNumber}` : 'a table'} for you…`
-    : news.error
+    : news.error || news.isPaused
     ? ''
     : news.isLoading
       ? 'Looking for free tables…'
       : `${freeCount} free ${freeCount === 1 ? 'table' : 'tables'}${isFiltered ? ' for your filters' : ''}`
 
   // The time was not free any more, or never a start time of this restaurant.
-  const isWrongTime = !hold && !news.isLoading && !news.error && !news.slot
+  const isWrongTime = !hold && !news.isLoading && !news.error && !news.isPaused && !news.slot
 
   return (
     <BookingShell
@@ -227,9 +237,11 @@ function Tables({ restaurant, floors, visit, hold, isSeat }: TablesProps) {
             <p className="muted tables-hint">
               {view === 'list' ? 'Pick a table' : 'Tap a table'} and you will be taken to that seat.
             </p>
-            <p role="status" className="tables-count">
-              {status}
-            </p>
+            <TablesCount
+              text={status}
+              about={JSON.stringify([picking, news.isLoading, news.isPaused, filters])}
+            />
+            {news.isPaused && <PausedNote />}
             {news.error && !preview && <TryAgain error={news.error} onRetry={refresh} />}
             {isWrongTime && (
               <div className="note note-problem" role="alert">
@@ -321,11 +333,13 @@ function Tables({ restaurant, floors, visit, hold, isSeat }: TablesProps) {
 
         {preview && (
           <TablePreview
+            key={preview.table.id}
             info={preview}
             partySize={visit.partySize}
             currency={currency}
             picking={picking}
             error={problem?.error ?? news.error}
+            isPaused={news.isPaused}
             onRetry={() => (problem ? pick(problem.table) : refresh())}
             onSit={() => pick(preview.table.id)}
             onAny={() => pick('any')}
@@ -359,7 +373,7 @@ function Tables({ restaurant, floors, visit, hold, isSeat }: TablesProps) {
             <div className="tables-any">
               <h2>Not fussy?</h2>
               <p>
-                {news.error
+                {news.error || news.isPaused
                   ? 'We cannot see the free tables right now.'
                   : `We will choose the best fit for ${formatGuests(visit.partySize)}${isFiltered ? ', in any area' : ''}.`}
               </p>
@@ -367,7 +381,7 @@ function Tables({ restaurant, floors, visit, hold, isSeat }: TablesProps) {
                 busy={picking !== null}
                 // While the free tables are loading it already works: the
                 // server chooses. When it is off, a message says why.
-                disabled={Boolean(news.error) || isWrongTime}
+                disabled={Boolean(news.error) || news.isPaused || isWrongTime}
                 onClick={() => pick('any')}
               >
                 {picking === 'any' ? 'Holding…' : 'Any table'}
@@ -451,6 +465,7 @@ export function TablesPage() {
 
   const isSeat = params.has('seat')
   const seated = isSeat && hold?.slug === slug ? hold : null
+  const isForThis = hold?.slug === slug && isSameVisit(hold.visit, visit)
   return (
     <Tables
       key={`${slug} ${visit.date} ${time} ${visit.partySize}`}
@@ -459,6 +474,7 @@ export function TablesPage() {
       floors={data.floors}
       visit={{ ...visit, time }}
       hold={seated}
+      ownTableId={seated?.tableId ?? (isForThis ? hold.tableId : null)}
     />
   )
 }
