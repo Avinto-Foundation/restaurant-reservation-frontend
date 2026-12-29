@@ -6,7 +6,7 @@ import { orbitCamera } from '../room/camera'
 import { fitOrbit } from '../room/fit'
 import { SceneCanvas } from '../room/SceneCanvas'
 import { buildRoom, type TableState } from '../room/scene'
-import { isDoubtful, shortState, spokenState, TABLE_SIGNS, type Doubt } from './rules'
+import { isDoubtful, isUnsure, shortState, spokenState, TABLE_SIGNS, type Doubt } from './rules'
 
 const FROM_ABOVE = { yaw: 0, pitch: 90, distance: 46 }
 const INSETS = { top: 16, right: 16, bottom: 16, left: 16 }
@@ -70,7 +70,9 @@ export function StaffMap({ floor, tables, chosenId, doubt, onPick }: Props) {
           aria-pressed={now.id === chosenId}
           onClick={() => onPick(now.id)}
         >
-          <PixelSticker name={TABLE_SIGNS[now.state].sticker} size={16} />
+          {!isUnsure(now, doubt) && (
+            <PixelSticker name={TABLE_SIGNS[now.state].sticker} size={16} />
+          )}
           {now.number}, {shortState(now, doubt)}
         </button>
       ),
@@ -103,7 +105,9 @@ export function StaffTables({ tables, chosenId, doubt, onPick }: Omit<Props, 'fl
             aria-pressed={now.id === chosenId}
             onClick={() => onPick(now.id)}
           >
-            <PixelSticker name={TABLE_SIGNS[now.state].sticker} size={20} />
+            {!isUnsure(now, doubt) && (
+              <PixelSticker name={TABLE_SIGNS[now.state].sticker} size={20} />
+            )}
             <span>
               <strong>Table {now.number}</strong>
               {shortState(now, doubt)}

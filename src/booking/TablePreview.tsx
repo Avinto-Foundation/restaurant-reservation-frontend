@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ApiError } from '../api/errors'
 import { Button } from '../components/Button'
 import { PixelSticker } from '../components/PixelSticker'
@@ -16,6 +16,8 @@ interface Props {
   picking: string | null
   /** We could not hold a table, or we do not know which ones are free. */
   error: ApiError | null
+  /** The server cannot see the holds now. */
+  isPaused: boolean
   onRetry: () => void
   onSit: () => void
   onAny: () => void
@@ -27,12 +29,15 @@ interface Props {
  * guest presses "Sit here", so moving the map cannot hold a table by accident.
  */
 export function TablePreview({
-  info, partySize, currency, picking, error, onRetry, onSit, onAny, onClose,
+  info, partySize, currency, picking, error, isPaused, onRetry, onSit, onAny, onClose,
 }: Props) {
   const { table, zone, floor, state, deposit } = info
   const titleRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => titleRef.current?.focus({ preventScroll: true }), [table.id])
   const isFree = state === 'available' || picking === table.id
+  // It was taken while the guest looked at it. Then it is news when it is free.
+  const [wasTaken, setWasTaken] = useState(false)
+  if (!isFree && state !== 'unknown' && !wasTaken) setWasTaken(true)
 
   return (
     <section
@@ -63,13 +68,21 @@ export function TablePreview({
             {Object.values(error.fields)[0] ?? error.message}
           </p>
         ))}
-      {!error && !isFree && (
-        <p role="status" className="note">
-          {state === 'unknown'
-            ? 'We are checking if this table is free…'
-            : `This table is not free any more (${stateName(info, partySize).toLowerCase()}). Please choose another one.`}
-        </p>
-      )}
+      {/* Always here, so that a screen reader speaks when the text changes. */}
+      <div role="status">
+        {!error && !isFree && (
+          <p className="note">
+            {state === 'unknown'
+              ? isPaused
+                ? 'We cannot see right now if this table is free.'
+                : 'We are checking if this table is free…'
+              : `Table ${table.number} is not free any more (${stateName(info, partySize).toLowerCase()}). Please choose another one.`}
+          </p>
+        )}
+        {!error && isFree && wasTaken && !picking && (
+          <p className="note">Table {table.number} is free again.</p>
+        )}
+      </div>
       <div className="table-preview-buttons">
         <Button busy={picking !== null} disabled={!isFree} onClick={onSit}>
           {picking === table.id ? 'Holding…' : 'Sit here'}

@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import type { FloorLayout, ZoneKind } from '../api/types'
 import { PixelSticker } from '../components/PixelSticker'
 import { AREAS, isPickable, STATE_STICKERS, type Filters, type TableInfo } from './tables'
 import type { View } from './tableStep'
+import './notes.css'
 
 // The controls around the table map. Booking and changing a booking share them.
 
@@ -79,6 +81,38 @@ export function TableFilters({ tables, filters, onChange }: {
         </div>
       )}
     </>
+  )
+}
+
+/**
+ * How many tables are free. Other guests change the number all the time, so it
+ * is only spoken when `about` changes: after something that this guest did.
+ */
+export function TablesCount({ text, about }: { text: string; about: string }) {
+  const [spoken, setSpoken] = useState({ text, about })
+  if (spoken.about !== about) setSpoken({ text, about })
+  return (
+    <>
+      <p className="tables-count">{text}</p>
+      <p role="status" className="visually-hidden">
+        {spoken.text}
+      </p>
+    </>
+  )
+}
+
+/** The server cannot see which tables are on hold. */
+export function PausedNote() {
+  return (
+    <div className="note note-problem" role="alert">
+      <PixelSticker name="held" size={26} />
+      <div>
+        <p>
+          <strong>We cannot see the free tables right now.</strong>
+        </p>
+        <p>This page shows them again by itself as soon as we can.</p>
+      </div>
+    </div>
   )
 }
 

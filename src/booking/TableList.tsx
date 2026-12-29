@@ -39,7 +39,7 @@ export function TableList({ tables, partySize, currency, picking, onPick }: Prop
                 {table.id === picking ? 'Holding…' : 'Pick'}
               </Button>
             ) : (
-              <span className="table-list-state">
+              <span key={state} className="table-list-state">
                 {state !== 'unknown' && <PixelSticker name={STATE_STICKERS[state]} size={18} />}
                 {stateName(info, partySize)}
               </span>

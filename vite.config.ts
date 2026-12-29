@@ -13,6 +13,19 @@ const toBackend: ProxyOptions = {
   },
 }
 
+/** The live updates: only these two addresses, and only as a WebSocket. */
+const LIVE = '^/ws/v1/(restaurants/[A-Za-z0-9_-]+|manage)/live/$'
+
+const toLive: ProxyOptions = {
+  target: BACKEND,
+  changeOrigin: true,
+  ws: true,
+  // Never set rewriteWsOrigin: the backend checks which website is asking.
+  bypass(req) {
+    if (req.headers.upgrade?.toLowerCase() !== 'websocket') return false // Answers 404.
+  },
+}
+
 /** Only for "npm run demo": the finished site and the API share one address. */
 const demo: UserConfig = {
   define: { 'import.meta.env.VITE_API_URL': JSON.stringify('/api/v1') },
@@ -21,7 +34,7 @@ const demo: UserConfig = {
     strictPort: true,
     allowedHosts: ['.ngrok-free.app', '.ngrok-free.dev'],
     // Nothing else reaches the backend, so /admin stays private.
-    proxy: { '/api/': toBackend, '/media/': toBackend },
+    proxy: { '/api/': toBackend, '/media/': toBackend, [LIVE]: toLive },
   },
 }
 
