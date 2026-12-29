@@ -6,8 +6,8 @@ set up their restaurant.
 
 > Built so far: design system, 3D room, home page, register, login,
 > restaurant setup and the layout editor. Guests can choose a table,
-> book it, pay a deposit, and change or cancel their booking. The staff
-> screen is not built yet.
+> book it, pay a deposit, and change or cancel their booking. Staff and
+> managers run the evening on the staff screen.
 
 **Stack:** React, TypeScript, Vite, React Router, plain Canvas 2D
 
@@ -115,6 +115,25 @@ objects turn around their centre.
   as "Your table", and the server decides in the preview.
 - `/payments/offer/:token` is for a guest who paid too late: a similar table, or
   the money back.
+
+## How the staff screen works
+
+- `/staff` is for staff and managers. Staff land there after a login. It is made
+  for a 1024 px tablet, and on phones the map comes first, then the bookings.
+- `GET manage/team/` gives the restaurant of the login. Its `slug` loads the
+  published floor plan. Without a published plan the page says so.
+- `useStaffFloor.ts` is the only place that loads the tables, bookings and blocks,
+  every 10 seconds while the page is visible. After an error the old state stays,
+  but the map turns grey and says how old it is. When the server cannot see the
+  holds, free tables show "free?". Live updates can replace the refreshing there.
+- Alerts come from comparing two refreshes. So they cover today and the other day
+  that is open, and nothing from before the page was opened.
+- `rules.ts` decides which buttons to show, with the same times as the server. The
+  server always has the last word.
+- Every action sends the `version` that the team has seen. After a 409 the page
+  shows the latest state and waits for a new click.
+- A walk-in gets the usual time. If the server answers that a booking comes sooner,
+  the page offers the time that is left, minus the time to clean the table.
 
 ## How login works
 

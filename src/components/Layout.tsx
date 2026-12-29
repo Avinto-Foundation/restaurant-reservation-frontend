@@ -16,6 +16,11 @@ function Header() {
       </Link>
       <SearchBar />
       <nav aria-label="Account">
+        {(user?.role === 'staff' || user?.role === 'manager') && (
+          <ButtonLink to="/staff" variant="light">
+            Staff screen
+          </ButtonLink>
+        )}
         {user?.role === 'manager' && (
           <ButtonLink to="/manage/restaurant" variant="light">
             My restaurant
